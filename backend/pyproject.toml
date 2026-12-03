@@ -18,8 +18,8 @@ dependencies = [
 [dependency-groups]
 # Solo para desarrollo y CI; no van en la imagen de producción.
 dev = [
+    "httpx2>=2.17.1", # lo necesita el TestClient de FastAPI
     "pytest>=8.3",
-    "httpx>=0.28", # lo necesita el TestClient de FastAPI
     "ruff>=0.8",
 ]
 
@@ -29,6 +29,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Las migraciones las genera Alembic; no se les aplica el linter
+extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 # E/F: errores básicos, I: orden de imports, B: bugs típicos, UP: sintaxis moderna
