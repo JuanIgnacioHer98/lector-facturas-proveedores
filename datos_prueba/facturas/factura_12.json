@@ -1,0 +1,60 @@
+{
+  "archivo": "factura_12.pdf",
+  "plantilla": "clasica",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Mantenimientos Peña Gorda S.L.",
+      "nif": "B37460938",
+      "direccion": "Calle Julie Zabala 7, 31804 Lugo"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "MP-2026-266",
+    "fecha_emision": "2026-09-26",
+    "fecha_vencimiento": "2026-10-26",
+    "lineas": [
+      {
+        "concepto": "Caja de tornillería surtida",
+        "cantidad": "8",
+        "precio_unitario": "15.20",
+        "tipo_iva": 21,
+        "importe": "121.60"
+      },
+      {
+        "concepto": "Revisión anual de climatización",
+        "cantidad": "1",
+        "precio_unitario": "160.00",
+        "tipo_iva": 21,
+        "importe": "160.00"
+      },
+      {
+        "concepto": "Sustitución de fluorescentes",
+        "cantidad": "8",
+        "precio_unitario": "6.40",
+        "tipo_iva": 21,
+        "importe": "51.20"
+      },
+      {
+        "concepto": "Hora de técnico electricista",
+        "cantidad": "6",
+        "precio_unitario": "38.00",
+        "tipo_iva": 21,
+        "importe": "228.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "560.80",
+        "cuota": "117.77"
+      }
+    ],
+    "base_imponible": "560.80",
+    "cuota_iva": "117.77",
+    "total": "678.57"
+  }
+}

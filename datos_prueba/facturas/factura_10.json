@@ -1,0 +1,46 @@
+{
+  "archivo": "factura_10.pdf",
+  "plantilla": "minimal",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Papelería Riberas del Tormes S.L.",
+      "nif": "B53600607",
+      "direccion": "Plaza Encarna Berrocal 5 Apt. 70 , 45903 Soria"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "PR-2026-154",
+    "fecha_emision": "2026-08-01",
+    "fecha_vencimiento": "2026-08-31",
+    "lineas": [
+      {
+        "concepto": "Caja bolígrafos azules (50 u)",
+        "cantidad": "1",
+        "precio_unitario": "11.50",
+        "tipo_iva": 21,
+        "importe": "11.50"
+      },
+      {
+        "concepto": "Agenda anual corporativa",
+        "cantidad": "1",
+        "precio_unitario": "9.75",
+        "tipo_iva": 21,
+        "importe": "9.75"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "21.25",
+        "cuota": "4.46"
+      }
+    ],
+    "base_imponible": "21.25",
+    "cuota_iva": "4.46",
+    "total": "25.71"
+  }
+}

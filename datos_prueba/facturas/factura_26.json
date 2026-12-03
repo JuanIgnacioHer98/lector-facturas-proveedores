@@ -1,0 +1,60 @@
+{
+  "archivo": "factura_26.pdf",
+  "plantilla": "minimal",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Limpiezas Brezo y Encina S.L.",
+      "nif": "B85869600",
+      "direccion": "Pasaje de Epifanio Mendizábal 6 Piso 7 , 28670 La Coruña"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "LB-2026-456",
+    "fecha_emision": "2026-04-07",
+    "fecha_vencimiento": "2026-05-07",
+    "lineas": [
+      {
+        "concepto": "Gel hidroalcohólico 5 L",
+        "cantidad": "3",
+        "precio_unitario": "14.30",
+        "tipo_iva": 21,
+        "importe": "42.90"
+      },
+      {
+        "concepto": "Limpieza de cristales",
+        "cantidad": "6",
+        "precio_unitario": "85.00",
+        "tipo_iva": 21,
+        "importe": "510.00"
+      },
+      {
+        "concepto": "Reposición de papel higiénico (caja)",
+        "cantidad": "9",
+        "precio_unitario": "18.60",
+        "tipo_iva": 21,
+        "importe": "167.40"
+      },
+      {
+        "concepto": "Servicio de limpieza de oficinas (mes)",
+        "cantidad": "2",
+        "precio_unitario": "420.00",
+        "tipo_iva": 21,
+        "importe": "840.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "1560.30",
+        "cuota": "327.66"
+      }
+    ],
+    "base_imponible": "1560.30",
+    "cuota_iva": "327.66",
+    "total": "1887.96"
+  }
+}

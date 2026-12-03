@@ -1,0 +1,48 @@
+{
+  "archivo": "factura_17.pdf",
+  "plantilla": "moderna",
+  "escaneada": false,
+  "errores_esperados": [
+    "IVA_NO_CUADRA"
+  ],
+  "datos": {
+    "proveedor": {
+      "nombre": "Ferretería Industrial Arlanza S.L.",
+      "nif": "B82360090",
+      "direccion": "Glorieta Mariana Reina 17 Apt. 07 , 39052 Salamanca"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "FI-2026-517",
+    "fecha_emision": "2026-03-18",
+    "fecha_vencimiento": "2026-05-17",
+    "lineas": [
+      {
+        "concepto": "Juego de llaves combinadas",
+        "cantidad": "10",
+        "precio_unitario": "27.80",
+        "tipo_iva": 21,
+        "importe": "278.00"
+      },
+      {
+        "concepto": "Sustitución de fluorescentes",
+        "cantidad": "12",
+        "precio_unitario": "6.40",
+        "tipo_iva": 21,
+        "importe": "76.80"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "354.80",
+        "cuota": "77.61"
+      }
+    ],
+    "base_imponible": "354.80",
+    "cuota_iva": "77.61",
+    "total": "432.41"
+  }
+}

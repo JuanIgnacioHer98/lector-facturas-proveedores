@@ -1,0 +1,53 @@
+{
+  "archivo": "factura_28.pdf",
+  "plantilla": "clasica",
+  "escaneada": false,
+  "errores_esperados": [
+    "TIPO_IVA_DESCONOCIDO"
+  ],
+  "datos": {
+    "proveedor": {
+      "nombre": "Imprenta Gráficas del Cierzo S.A.",
+      "nif": "A70567474",
+      "direccion": "Ronda de Hermenegildo Mariscal 10 Apt. 97 , 35268 Huesca"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "IG-2026-576",
+    "fecha_emision": "2026-06-26",
+    "fecha_vencimiento": "2026-07-26",
+    "lineas": [
+      {
+        "concepto": "Tarjetas de visita (500 u)",
+        "cantidad": "3",
+        "precio_unitario": "29.00",
+        "tipo_iva": 7,
+        "importe": "87.00"
+      },
+      {
+        "concepto": "Folletos A5 a color (1000 u)",
+        "cantidad": "2",
+        "precio_unitario": "145.00",
+        "tipo_iva": 21,
+        "importe": "290.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 7,
+        "base": "87.00",
+        "cuota": "6.09"
+      },
+      {
+        "tipo_iva": 21,
+        "base": "290.00",
+        "cuota": "60.90"
+      }
+    ],
+    "base_imponible": "377.00",
+    "cuota_iva": "66.99",
+    "total": "443.99"
+  }
+}

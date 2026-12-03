@@ -1,0 +1,53 @@
+{
+  "archivo": "factura_30.pdf",
+  "plantilla": "minimal",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Papelería Riberas del Tormes S.L.",
+      "nif": "B53600607",
+      "direccion": "Plaza Encarna Berrocal 5 Apt. 70 , 45903 Soria"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "PR-2026-801",
+    "fecha_emision": "2026-10-25",
+    "fecha_vencimiento": "2026-11-09",
+    "lineas": [
+      {
+        "concepto": "Agenda anual corporativa",
+        "cantidad": "9",
+        "precio_unitario": "9.75",
+        "tipo_iva": 21,
+        "importe": "87.75"
+      },
+      {
+        "concepto": "Caja bolígrafos azules (50 u)",
+        "cantidad": "3",
+        "precio_unitario": "11.50",
+        "tipo_iva": 21,
+        "importe": "34.50"
+      },
+      {
+        "concepto": "Tóner compatible impresora láser",
+        "cantidad": "2",
+        "precio_unitario": "38.90",
+        "tipo_iva": 21,
+        "importe": "77.80"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "200.05",
+        "cuota": "42.01"
+      }
+    ],
+    "base_imponible": "200.05",
+    "cuota_iva": "42.01",
+    "total": "242.06"
+  }
+}

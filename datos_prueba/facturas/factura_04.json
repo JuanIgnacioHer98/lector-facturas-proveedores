@@ -1,0 +1,53 @@
+{
+  "archivo": "factura_04.pdf",
+  "plantilla": "clasica",
+  "escaneada": true,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Asesoría Técnica Valdeoro S.L.",
+      "nif": "B91907519",
+      "direccion": "Via de Urbano Villalba 37 Piso 7 , 05213 Madrid"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "AT-2026-469",
+    "fecha_emision": "2026-07-19",
+    "fecha_vencimiento": "2026-09-17",
+    "lineas": [
+      {
+        "concepto": "Horas de consultoría",
+        "cantidad": "6",
+        "precio_unitario": "55.00",
+        "tipo_iva": 21,
+        "importe": "330.00"
+      },
+      {
+        "concepto": "Informe de auditoría interna",
+        "cantidad": "2",
+        "precio_unitario": "650.00",
+        "tipo_iva": 21,
+        "importe": "1300.00"
+      },
+      {
+        "concepto": "Formación in company (jornada)",
+        "cantidad": "2",
+        "precio_unitario": "480.00",
+        "tipo_iva": 21,
+        "importe": "960.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "2590.00",
+        "cuota": "543.90"
+      }
+    ],
+    "base_imponible": "2590.00",
+    "cuota_iva": "543.90",
+    "total": "3133.90"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "archivo": "factura_02.pdf",
+  "plantilla": "minimal",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Mantenimientos Peña Gorda S.L.",
+      "nif": "B37460938",
+      "direccion": "Calle Julie Zabala 7, 31804 Lugo"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "MP-2026-835",
+    "fecha_emision": "2026-03-05",
+    "fecha_vencimiento": "2026-04-04",
+    "lineas": [
+      {
+        "concepto": "Juego de llaves combinadas",
+        "cantidad": "1",
+        "precio_unitario": "27.80",
+        "tipo_iva": 21,
+        "importe": "27.80"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "27.80",
+        "cuota": "5.84"
+      }
+    ],
+    "base_imponible": "27.80",
+    "cuota_iva": "5.84",
+    "total": "33.64"
+  }
+}

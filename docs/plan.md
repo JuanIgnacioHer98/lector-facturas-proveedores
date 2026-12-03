@@ -40,11 +40,11 @@ Sin errores → *validada*; con al menos un error → *requiere revisión*. Los 
 ## Fases
 
 ### Fase 0. Preparación
-- [ ] Repo con licencia, `.gitignore`, `.env.example` y `CLAUDE.md`
-- [ ] `docker-compose.yml` con PostgreSQL y la API FastAPI con `/salud`
-- [ ] SQLAlchemy y Alembic configurados, con la primera migración vacía
-- [ ] pytest y GitHub Actions en cada push
-- [ ] Script que genera 30 facturas PDF ficticias (formatos variados, alguna escaneada y torcida, algunas con errores a propósito) + JSON con los valores correctos
+- [x] Repo con licencia, `.gitignore`, `.env.example` y `CLAUDE.md`
+- [x] `docker-compose.yml` con PostgreSQL y la API FastAPI con `/salud`
+- [x] SQLAlchemy y Alembic configurados, con la primera migración vacía
+- [x] pytest y GitHub Actions en cada push
+- [x] Script que genera 30 facturas PDF ficticias (formatos variados, alguna escaneada y torcida, algunas con errores a propósito) + JSON con los valores correctos
 
 **Terminado cuando:** `docker compose up` levanta la API y Postgres, y el CI está en verde.
 

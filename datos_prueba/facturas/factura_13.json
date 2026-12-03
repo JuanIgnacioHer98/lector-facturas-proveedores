@@ -1,0 +1,62 @@
+{
+  "archivo": "factura_13.pdf",
+  "plantilla": "moderna",
+  "escaneada": false,
+  "errores_esperados": [
+    "LINEAS_NO_CUADRAN"
+  ],
+  "datos": {
+    "proveedor": {
+      "nombre": "Suministros Informáticos Alcotán S.L.",
+      "nif": "B84308154",
+      "direccion": "C. José Oliveras 96 Puerta 1 , 48389 Ávila"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "SI-2026-766",
+    "fecha_emision": "2026-08-27",
+    "fecha_vencimiento": "2026-09-11",
+    "lineas": [
+      {
+        "concepto": "Licencia anual antivirus (puesto)",
+        "cantidad": "8",
+        "precio_unitario": "24.00",
+        "tipo_iva": 21,
+        "importe": "192.00"
+      },
+      {
+        "concepto": "Monitor 27 pulgadas IPS",
+        "cantidad": "2",
+        "precio_unitario": "189.00",
+        "tipo_iva": 21,
+        "importe": "378.00"
+      },
+      {
+        "concepto": "Disco SSD 1 TB",
+        "cantidad": "2",
+        "precio_unitario": "72.40",
+        "tipo_iva": 21,
+        "importe": "144.80"
+      },
+      {
+        "concepto": "Teclado y ratón inalámbricos",
+        "cantidad": "4",
+        "precio_unitario": "34.50",
+        "tipo_iva": 21,
+        "importe": "138.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "877.80",
+        "cuota": "184.34"
+      }
+    ],
+    "base_imponible": "877.80",
+    "cuota_iva": "184.34",
+    "total": "1062.14"
+  }
+}

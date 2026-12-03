@@ -1,0 +1,46 @@
+{
+  "archivo": "factura_03.pdf",
+  "plantilla": "compacta",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Suministros Informáticos Alcotán S.L.",
+      "nif": "B84308154",
+      "direccion": "C. José Oliveras 96 Puerta 1 , 48389 Ávila"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "SI-2026-825",
+    "fecha_emision": "2026-09-16",
+    "fecha_vencimiento": "2026-10-16",
+    "lineas": [
+      {
+        "concepto": "Licencia anual antivirus (puesto)",
+        "cantidad": "6",
+        "precio_unitario": "24.00",
+        "tipo_iva": 21,
+        "importe": "144.00"
+      },
+      {
+        "concepto": "Disco SSD 1 TB",
+        "cantidad": "6",
+        "precio_unitario": "72.40",
+        "tipo_iva": 21,
+        "importe": "434.40"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "578.40",
+        "cuota": "121.46"
+      }
+    ],
+    "base_imponible": "578.40",
+    "cuota_iva": "121.46",
+    "total": "699.86"
+  }
+}

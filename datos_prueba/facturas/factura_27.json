@@ -1,0 +1,53 @@
+{
+  "archivo": "factura_27.pdf",
+  "plantilla": "compacta",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Ferretería Industrial Arlanza S.L.",
+      "nif": "B82360090",
+      "direccion": "Glorieta Mariana Reina 17 Apt. 07 , 39052 Salamanca"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "FI-2026-662",
+    "fecha_emision": "2026-03-10",
+    "fecha_vencimiento": "2026-05-09",
+    "lineas": [
+      {
+        "concepto": "Revisión anual de climatización",
+        "cantidad": "1",
+        "precio_unitario": "160.00",
+        "tipo_iva": 21,
+        "importe": "160.00"
+      },
+      {
+        "concepto": "Sustitución de fluorescentes",
+        "cantidad": "2",
+        "precio_unitario": "6.40",
+        "tipo_iva": 21,
+        "importe": "12.80"
+      },
+      {
+        "concepto": "Caja de tornillería surtida",
+        "cantidad": "8",
+        "precio_unitario": "15.20",
+        "tipo_iva": 21,
+        "importe": "121.60"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "294.40",
+        "cuota": "61.82"
+      }
+    ],
+    "base_imponible": "294.40",
+    "cuota_iva": "61.82",
+    "total": "356.22"
+  }
+}
