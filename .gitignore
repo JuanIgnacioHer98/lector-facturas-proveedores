@@ -1,0 +1,31 @@
+# Secretos y configuración local: nunca al repo
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / frontend (fase 1)
+node_modules/
+frontend/dist/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ficheros subidos en local (los PDF de prueba sí se versionan, en datos_prueba/)
+almacen/
