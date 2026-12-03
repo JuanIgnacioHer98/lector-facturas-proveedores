@@ -24,6 +24,8 @@ services:
     depends_on:
       db:
         condition: service_healthy # no arranca hasta que Postgres esté listo
+    # Aplica las migraciones pendientes de Alembic y luego arranca el servidor
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
 volumes:
   datos_postgres:
