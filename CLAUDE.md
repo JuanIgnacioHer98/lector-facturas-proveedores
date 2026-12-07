@@ -24,6 +24,9 @@ totales, IVA, NIF y duplicados los comprueba el código.
 - Cada fase en su rama (`fase-N-...`), commits pequeños, PR hacia `main` con el CI en verde.
 - Antes de escribir código de una fase: plan primero, luego tests, luego implementación.
 - Explicar al autor para qué sirve cada herramienta nueva cuando se introduce.
+- Al cerrar cada fase, proponer su entrada en `docs/bitacora-claude-code.md` (qué se pidió,
+  qué se hizo, problemas, herramientas nuevas) y dejar las secciones personales del autor
+  marcadas como pendientes para que las escriba él.
 
 ## Comandos
 ```bash
