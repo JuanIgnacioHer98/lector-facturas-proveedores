@@ -1,0 +1,55 @@
+{
+  "archivo": "factura_09.pdf",
+  "plantilla": "moderna",
+  "escaneada": false,
+  "errores_esperados": [
+    "NIF_INVALIDO"
+  ],
+  "datos": {
+    "proveedor": {
+      "nombre": "Transportes Collado Verde S.A.",
+      "nif": "A17219604",
+      "direccion": "Ronda Antonia Tudela 58 Piso 9 , 32404 Ourense"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "TC-2026-825",
+    "fecha_emision": "2026-08-29",
+    "fecha_vencimiento": "2026-09-28",
+    "lineas": [
+      {
+        "concepto": "Seguro de mercancía",
+        "cantidad": "9",
+        "precio_unitario": "12.00",
+        "tipo_iva": 21,
+        "importe": "108.00"
+      },
+      {
+        "concepto": "Recogida en almacén",
+        "cantidad": "11",
+        "precio_unitario": "25.00",
+        "tipo_iva": 21,
+        "importe": "275.00"
+      },
+      {
+        "concepto": "Porte completo Madrid - Zaragoza",
+        "cantidad": "2",
+        "precio_unitario": "310.00",
+        "tipo_iva": 21,
+        "importe": "620.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "1003.00",
+        "cuota": "210.63"
+      }
+    ],
+    "base_imponible": "1003.00",
+    "cuota_iva": "210.63",
+    "total": "1213.63"
+  }
+}

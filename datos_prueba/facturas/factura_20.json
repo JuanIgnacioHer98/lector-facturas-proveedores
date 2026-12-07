@@ -1,0 +1,53 @@
+{
+  "archivo": "factura_20.pdf",
+  "plantilla": "clasica",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Papelería Riberas del Tormes S.L.",
+      "nif": "B53600607",
+      "direccion": "Plaza Encarna Berrocal 5 Apt. 70 , 45903 Soria"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "PR-2026-158",
+    "fecha_emision": "2026-06-12",
+    "fecha_vencimiento": "2026-07-12",
+    "lineas": [
+      {
+        "concepto": "Paquete folios A4 80 g (500 h)",
+        "cantidad": "10",
+        "precio_unitario": "4.20",
+        "tipo_iva": 21,
+        "importe": "42.00"
+      },
+      {
+        "concepto": "Tóner compatible impresora láser",
+        "cantidad": "10",
+        "precio_unitario": "38.90",
+        "tipo_iva": 21,
+        "importe": "389.00"
+      },
+      {
+        "concepto": "Archivador de palanca lomo ancho",
+        "cantidad": "3",
+        "precio_unitario": "2.95",
+        "tipo_iva": 21,
+        "importe": "8.85"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "439.85",
+        "cuota": "92.37"
+      }
+    ],
+    "base_imponible": "439.85",
+    "cuota_iva": "92.37",
+    "total": "532.22"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "archivo": "factura_29.pdf",
+  "plantilla": "moderna",
+  "escaneada": true,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Transportes Collado Verde S.A.",
+      "nif": "A17219601",
+      "direccion": "Ronda Antonia Tudela 58 Piso 9 , 32404 Ourense"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "TC-2026-570",
+    "fecha_emision": "2026-10-28",
+    "fecha_vencimiento": "2026-12-27",
+    "lineas": [
+      {
+        "concepto": "Envío paquetería urgente 24 h",
+        "cantidad": "12",
+        "precio_unitario": "8.90",
+        "tipo_iva": 21,
+        "importe": "106.80"
+      },
+      {
+        "concepto": "Recogida en almacén",
+        "cantidad": "5",
+        "precio_unitario": "25.00",
+        "tipo_iva": 21,
+        "importe": "125.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "231.80",
+        "cuota": "48.68"
+      }
+    ],
+    "base_imponible": "231.80",
+    "cuota_iva": "48.68",
+    "total": "280.48"
+  }
+}

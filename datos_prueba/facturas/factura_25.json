@@ -1,0 +1,60 @@
+{
+  "archivo": "factura_25.pdf",
+  "plantilla": "moderna",
+  "escaneada": false,
+  "errores_esperados": [
+    "FECHA_INCOHERENTE"
+  ],
+  "datos": {
+    "proveedor": {
+      "nombre": "Cafés y Vending Los Almendros S.L.",
+      "nif": "B93375103",
+      "direccion": "Pasaje Ileana Soria 748, 44892 Navarra"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "CY-2026-353",
+    "fecha_emision": "2026-04-13",
+    "fecha_vencimiento": "2026-03-29",
+    "lineas": [
+      {
+        "concepto": "Alquiler máquina de café (mes)",
+        "cantidad": "7",
+        "precio_unitario": "35.00",
+        "tipo_iva": 21,
+        "importe": "245.00"
+      },
+      {
+        "concepto": "Vasos de cartón (1000 u)",
+        "cantidad": "5",
+        "precio_unitario": "19.80",
+        "tipo_iva": 21,
+        "importe": "99.00"
+      },
+      {
+        "concepto": "Café en grano 1 kg",
+        "cantidad": "3",
+        "precio_unitario": "16.90",
+        "tipo_iva": 10,
+        "importe": "50.70"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 10,
+        "base": "50.70",
+        "cuota": "5.07"
+      },
+      {
+        "tipo_iva": 21,
+        "base": "344.00",
+        "cuota": "72.24"
+      }
+    ],
+    "base_imponible": "394.70",
+    "cuota_iva": "77.31",
+    "total": "472.01"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "archivo": "factura_11.pdf",
+  "plantilla": "compacta",
+  "escaneada": true,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Lucía Ferrándiz Olmo",
+      "nif": "86848884X",
+      "direccion": "Cuesta de Adelaida Vidal 96, 44509 Girona"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "LF-2026-478",
+    "fecha_emision": "2026-08-30",
+    "fecha_vencimiento": "2026-10-29",
+    "lineas": [
+      {
+        "concepto": "Informe de auditoría interna",
+        "cantidad": "2",
+        "precio_unitario": "650.00",
+        "tipo_iva": 21,
+        "importe": "1300.00"
+      },
+      {
+        "concepto": "Horas de consultoría",
+        "cantidad": "4",
+        "precio_unitario": "55.00",
+        "tipo_iva": 21,
+        "importe": "220.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "1520.00",
+        "cuota": "319.20"
+      }
+    ],
+    "base_imponible": "1520.00",
+    "cuota_iva": "319.20",
+    "total": "1839.20"
+  }
+}

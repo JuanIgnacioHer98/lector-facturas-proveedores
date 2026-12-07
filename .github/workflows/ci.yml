@@ -1,0 +1,55 @@
+# Integración continua: GitHub ejecuta esto en cada push y en cada pull request.
+# Si algún paso falla, el commit o el PR aparece en rojo.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # Postgres de usar y tirar para los tests, igual que el de docker compose
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: facturas
+          POSTGRES_PASSWORD: facturas
+          POSTGRES_DB: facturas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U facturas"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://facturas:facturas@localhost:5432/facturas
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Aplicar migraciones
+        run: uv run alembic upgrade head
+
+      - name: Tests (pytest)
+        run: uv run pytest -v

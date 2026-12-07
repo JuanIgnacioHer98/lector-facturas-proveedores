@@ -1,0 +1,46 @@
+{
+  "archivo": "factura_08.pdf",
+  "plantilla": "clasica",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Imprenta Gráficas del Cierzo S.A.",
+      "nif": "A70567474",
+      "direccion": "Ronda de Hermenegildo Mariscal 10 Apt. 97 , 35268 Huesca"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "IG-2026-718",
+    "fecha_emision": "2026-08-15",
+    "fecha_vencimiento": "2026-09-14",
+    "lineas": [
+      {
+        "concepto": "Lona publicitaria 2x1 m",
+        "cantidad": "2",
+        "precio_unitario": "64.00",
+        "tipo_iva": 21,
+        "importe": "128.00"
+      },
+      {
+        "concepto": "Tarjetas de visita (500 u)",
+        "cantidad": "11",
+        "precio_unitario": "29.00",
+        "tipo_iva": 21,
+        "importe": "319.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "447.00",
+        "cuota": "93.87"
+      }
+    ],
+    "base_imponible": "447.00",
+    "cuota_iva": "93.87",
+    "total": "540.87"
+  }
+}

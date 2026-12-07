@@ -34,6 +34,16 @@ uv run pytest
 cada una con un JSON que contiene los valores correctos. Sirven para probar la extracción y
 medir la precisión de la IA por campo.
 
+## Cómo se construye: con Claude Code
+
+Además del producto, este proyecto es un ejercicio para aprender a trabajar con un agente de
+programación (Claude Code) con criterio: plan antes que código, tests antes que implementación,
+revisión de cada diff y un PR por fase. Delego la infraestructura y el código repetitivo; las
+reglas de negocio las escribo yo con Claude como revisor.
+
+En la [bitácora](docs/bitacora-claude-code.md) registro, fase a fase, qué le pedí, qué propuso,
+qué cambié, qué problemas aparecieron y qué aprendí.
+
 ## Fuera de alcance
 
 Pagos, contabilidad completa, emitir facturas y cumplimiento fiscal. El sistema ayuda a

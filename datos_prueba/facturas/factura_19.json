@@ -1,0 +1,60 @@
+{
+  "archivo": "factura_19.pdf",
+  "plantilla": "compacta",
+  "escaneada": false,
+  "errores_esperados": [],
+  "datos": {
+    "proveedor": {
+      "nombre": "Transportes Collado Verde S.A.",
+      "nif": "A17219601",
+      "direccion": "Ronda Antonia Tudela 58 Piso 9 , 32404 Ourense"
+    },
+    "cliente": {
+      "nombre": "Talleres Ejemplo del Norte S.L.",
+      "nif": "B19985001"
+    },
+    "numero": "TC-2026-700",
+    "fecha_emision": "2026-01-15",
+    "fecha_vencimiento": "2026-01-15",
+    "lineas": [
+      {
+        "concepto": "Envío paquetería urgente 24 h",
+        "cantidad": "1",
+        "precio_unitario": "8.90",
+        "tipo_iva": 21,
+        "importe": "8.90"
+      },
+      {
+        "concepto": "Seguro de mercancía",
+        "cantidad": "1",
+        "precio_unitario": "12.00",
+        "tipo_iva": 21,
+        "importe": "12.00"
+      },
+      {
+        "concepto": "Porte completo Madrid - Zaragoza",
+        "cantidad": "2",
+        "precio_unitario": "310.00",
+        "tipo_iva": 21,
+        "importe": "620.00"
+      },
+      {
+        "concepto": "Recogida en almacén",
+        "cantidad": "6",
+        "precio_unitario": "25.00",
+        "tipo_iva": 21,
+        "importe": "150.00"
+      }
+    ],
+    "desglose_iva": [
+      {
+        "tipo_iva": 21,
+        "base": "790.90",
+        "cuota": "166.09"
+      }
+    ],
+    "base_imponible": "790.90",
+    "cuota_iva": "166.09",
+    "total": "956.99"
+  }
+}

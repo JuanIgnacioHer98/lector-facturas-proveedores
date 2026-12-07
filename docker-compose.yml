@@ -1,0 +1,31 @@
+# Servicios del proyecto. Se levantan todos con:  docker compose up --build
+# En la fase 3 se añaden redis, worker, minio y n8n.
+
+services:
+  db:
+    image: postgres:16
+    env_file: .env # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data # los datos sobreviven a reinicios
+    ports:
+      - "5432:5432" # para conectarte desde tu máquina (DBeaver, psql...)
+    healthcheck:
+      # Compose considera la BD "sana" cuando acepta conexiones
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy # no arranca hasta que Postgres esté listo
+    # Aplica las migraciones pendientes de Alembic y luego arranca el servidor
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  datos_postgres:

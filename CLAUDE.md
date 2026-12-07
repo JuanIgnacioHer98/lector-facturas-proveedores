@@ -24,6 +24,13 @@ totales, IVA, NIF y duplicados los comprueba el código.
 - Cada fase en su rama (`fase-N-...`), commits pequeños, PR hacia `main` con el CI en verde.
 - Antes de escribir código de una fase: plan primero, luego tests, luego implementación.
 - Explicar al autor para qué sirve cada herramienta nueva cuando se introduce.
+- Al cerrar cada fase, proponer su entrada en `docs/bitacora-claude-code.md` (qué se pidió,
+  qué se hizo, problemas, herramientas nuevas) y dejar las secciones personales del autor
+  marcadas como pendientes para que las escriba él.
+- Incluir en cada entrada una «Evaluación de Claude (como docente)»: crítica y sin suavizar,
+  con puntos fuertes, a mejorar, nota y objetivos medibles para la fase siguiente. Revisar si
+  se cumplieron los objetivos de la fase anterior.
+- El autor está aprendiendo: en el código de negocio, explicar y revisar, no escribirlo por él.
 
 ## Comandos
 ```bash

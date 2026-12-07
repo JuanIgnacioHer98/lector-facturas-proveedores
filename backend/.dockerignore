@@ -1,0 +1,7 @@
+# Lo que no se copia dentro de la imagen
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+tests/
