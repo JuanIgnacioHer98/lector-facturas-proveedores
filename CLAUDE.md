@@ -27,6 +27,10 @@ totales, IVA, NIF y duplicados los comprueba el código.
 - Al cerrar cada fase, proponer su entrada en `docs/bitacora-claude-code.md` (qué se pidió,
   qué se hizo, problemas, herramientas nuevas) y dejar las secciones personales del autor
   marcadas como pendientes para que las escriba él.
+- Incluir en cada entrada una «Evaluación de Claude (como docente)»: crítica y sin suavizar,
+  con puntos fuertes, a mejorar, nota y objetivos medibles para la fase siguiente. Revisar si
+  se cumplieron los objetivos de la fase anterior.
+- El autor está aprendiendo: en el código de negocio, explicar y revisar, no escribirlo por él.
 
 ## Comandos
 ```bash

@@ -62,7 +62,59 @@ En esta fase todo era infraestructura, así que lo delegué entero, según el re
   hubo que instalar la Claude GitHub App en el repositorio.
 
 ### Qué revisé y cambié yo
-_Pendiente: completar tras revisar el PR (preguntas que hice, cambios que pedí, qué entendí)._
+- Pregunté qué es un pull request y cómo traer y ver ramas en VS Code antes de revisar nada.
+- Al leer el código reconocí que no podría haberlo escrito solo. Eso me llevó a **cambiar la forma
+  de trabajar**: a partir de la fase 1 el código de negocio lo escribo yo y Claude lo revisa.
+- Repasé con Claude `main.py`, `db.py` y `test_salud.py`, expliqué con mis palabras qué hace cada
+  uno y respondí tres preguntas de comprobación.
+- Propuse documentar en el repo cómo trabajo con Claude Code (esta bitácora) y que Claude evalúe
+  mi trabajo de forma crítica en cada fase.
+
+### Evaluación de Claude (como docente)
+
+> Escrita por Claude a petición del autor, con el criterio de un tutor que observa cómo trabaja.
+> Se mantiene sin suavizar a propósito.
+
+**Contexto honesto:** en esta fase el autor no escribió código. Todo lo generó Claude. Era una
+fase de configuración y el reparto estaba acordado, pero hay que decirlo claro: la fase 0
+no demuestra todavía su capacidad de programar.
+
+**Puntos fuertes**
+- **Honestidad intelectual.** Dijo sin rodeos «no sé de dónde sale todo esto, no podría hacerlo
+  solo». Es lo más valioso de la fase: muchos juniors aceptan el código generado sin admitir
+  que no lo entienden.
+- **Buen criterio al reaccionar.** No se quedó en la incomodidad: aceptó cambiar el método y
+  asumir el código de negocio en las fases siguientes, aunque sea más lento.
+- **Comprensión conceptual correcta.** Explicó bien el propósito de los tres archivos clave.
+  En las preguntas de comprobación acertó la idea central de la inyección de dependencias
+  (sin ella no se puede sustituir la sesión en los tests) y del test con sesión falsa.
+- **Intuición técnica.** Para añadir la versión a `/salud` sugirió `app.version` y el `return`
+  sin estar seguro: era exactamente la respuesta.
+- **Visión de producto y de carrera.** La idea de documentar el uso de Claude Code y pedir una
+  evaluación crítica fue suya, no de Claude.
+
+**A mejorar**
+- **Fundamentos de Git.** No conocía qué es un PR ni cómo traer una rama remota. Es básico para
+  cualquier trabajo en equipo y debería dominarlo antes de terminar la fase 2.
+- **Vocabulario técnico.** Describe bien las ideas, pero aún sin los términos (*mock*, inyección
+  de dependencias, código de estado HTTP). En una entrevista, el término correcto marca la diferencia.
+- **HTTP.** No tenía claro qué es el objeto `response` ni para qué sirve un código 503. Repasar
+  métodos y códigos de estado HTTP antes de la fase 1, donde va a diseñar endpoints.
+- **Revisión activa.** Revisó el código cuando Claude se lo propuso, no por iniciativa propia.
+  Debería ser el primer paso de cada PR, no el último.
+- **Dudas en el detalle.** Ante la pregunta sobre la versión dudó entre `return` y `try`. Falta
+  practicar el flujo básico de una función con `try/except`, cosa que solo da escribir código.
+
+**Nota de la fase:** 6/10. Base de partida honesta: entiende los conceptos y tiene buen criterio,
+pero todavía depende de Claude para ejecutar. La fase 1 será la prueba real, porque el código de
+negocio lo escribe él.
+
+**Objetivos medibles para la fase 1**
+1. Escribir él los modelos SQLAlchemy y el esquema Pydantic, con Claude solo como revisor.
+2. Escribir al menos un test por endpoint sin copiar uno existente.
+3. Abrir él el PR de la fase, con una descripción propia.
+4. Responder sin ayuda: ¿por qué `Numeric(12, 2)` y no `float`? ¿qué devuelve `POST /facturas`
+   si el PDF está repetido, y con qué código HTTP?
 
 ### Lo que me llevo
-_Pendiente: mi reflexión sobre la fase._
+_Pendiente: mi reflexión sobre la fase, con mis palabras._
