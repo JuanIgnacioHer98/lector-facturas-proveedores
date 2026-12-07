@@ -117,4 +117,4 @@ negocio lo escribe él.
    si el PDF está repetido, y con qué código HTTP?
 
 ### Lo que me llevo
-_Pendiente: mi reflexión sobre la fase, con mis palabras._
+Todavía siento que estoy bastante "verde" en muchos aspectos, dado que este tipo de cosas no se suelen abordar en un entorno académico. Es evidente que la falta de experiencia trabajando con determinadas herramientas se nota, y que tampoco tengo algunos conceptos de programación lo suficientemente asentados. 
