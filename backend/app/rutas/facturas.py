@@ -1,9 +1,15 @@
 import hashlib
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db import get_db
+from app.dependencias import get_empresa_actual
+from app.modelos import Empresa, Factura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -11,8 +17,13 @@ TAMANO_MAXIMO = 10 * 1024 * 1024  # 10 MB
 
 
 @router.post("", status_code=201)
-async def subir_factura(archivo: UploadFile) -> dict[str, str]:
-    contenido = await archivo.read(TAMANO_MAXIMO + 1)  # los bytes del archivo
+def subir_factura(
+    archivo: UploadFile,
+    db: Annotated[Session, Depends(get_db)],
+    # la clase se declara acá; abajo uso empresa.campo
+    empresa: Annotated[Empresa, Depends(get_empresa_actual)],
+) -> dict[str, str]:
+    contenido = archivo.file.read(TAMANO_MAXIMO + 1)  # los bytes del archivo
 
     # Comprobar si está vacío
     if not contenido:
@@ -23,6 +34,13 @@ async def subir_factura(archivo: UploadFile) -> dict[str, str]:
         raise HTTPException(status_code=400, detail="El archivo no es un PDF")
 
     huella = hashlib.sha256(contenido).hexdigest()
+
+    # ¿Esta empresa ya subió este mismo PDF?
+    existente = db.scalar(
+        select(Factura).where(Factura.empresa_id == empresa.id, Factura.hash_pdf == huella)
+    )
+    if existente is not None:
+        raise HTTPException(status_code=409, detail="Esta factura ya fue subida")
 
     carpeta = Path(get_settings().almacen_dir)
     carpeta.mkdir(parents=True, exist_ok=True)
