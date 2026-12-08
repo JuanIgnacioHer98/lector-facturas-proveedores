@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
-from app.modelos import Empresa, Factura
+from app.modelos import Empresa, Factura, OrigenFactura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -46,5 +46,15 @@ def subir_factura(
     carpeta.mkdir(parents=True, exist_ok=True)
     ruta = carpeta / f"{huella}.pdf"
     ruta.write_bytes(contenido)
+
+    factura = Factura(
+        empresa_id=empresa.id,
+        hash_pdf=huella,
+        ruta_pdf=str(ruta),
+        origen=OrigenFactura.WEB,
+    )
+    db.add(factura)
+    db.commit()
+    db.refresh(factura)
 
     return {"nombre": archivo.filename or "sin_nombre", "hash": huella}
