@@ -101,6 +101,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_proveedores_empresa_id'), table_name='proveedores')
     op.drop_table('proveedores')
     op.drop_table('empresas')
+    # Alembic no borra los tipos ENUM: se borran a mano
     sa.Enum(name="origenfactura").drop(op.get_bind(), checkfirst=True)
     sa.Enum(name="estadofactura").drop(op.get_bind(), checkfirst=True)
     sa.Enum(name="estadoproveedor").drop(op.get_bind(), checkfirst=True)
