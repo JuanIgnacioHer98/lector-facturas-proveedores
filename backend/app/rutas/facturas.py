@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
+from app.esquemas import FacturaCreada
 from app.modelos import Empresa, Factura, OrigenFactura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
@@ -22,7 +23,7 @@ def subir_factura(
     db: Annotated[Session, Depends(get_db)],
     # la clase se declara acá; abajo uso empresa.campo
     empresa: Annotated[Empresa, Depends(get_empresa_actual)],
-) -> dict[str, str]:
+) -> FacturaCreada:
     contenido = archivo.file.read(TAMANO_MAXIMO + 1)  # los bytes del archivo
 
     # Comprobar si está vacío
@@ -57,4 +58,4 @@ def subir_factura(
     db.commit()
     db.refresh(factura)
 
-    return {"nombre": archivo.filename or "sin_nombre", "hash": huella}
+    return FacturaCreada.model_validate(factura)
