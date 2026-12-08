@@ -1,6 +1,8 @@
 import hashlib
 
 from fastapi import APIRouter, HTTPException, UploadFile
+from pathlib import Path
+from app.config import get_settings
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -21,3 +23,8 @@ async def subir_factura(archivo: UploadFile) -> dict[str, str]:
 
     huella = hashlib.sha256(contenido).hexdigest()
     return {"nombre": archivo.filename or "sin_nombre", "hash": huella}
+
+    carpeta = Path(get_settings().almacen_dir)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    ruta = carpeta / f"{huella}.pdf"
+    ruta.write_bytes(contenido)

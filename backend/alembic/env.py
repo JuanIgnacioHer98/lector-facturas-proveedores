@@ -10,7 +10,7 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
 
-import app.modelos  # noqa: F401  <- # Se importan los modelos para que Base (y Alembic) los conozcan
+import app.modelos  # noqa: F401 (Se importan los modelos para que Base (y Alembic) los conozcan)
 from alembic import context
 from app.config import get_settings
 from app.db import Base

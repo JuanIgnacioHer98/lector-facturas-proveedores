@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    almacen_dir: str = "almacen"
 
 
 @lru_cache
