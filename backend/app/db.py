@@ -7,7 +7,9 @@
 """
 
 from collections.abc import Iterator
+from enum import StrEnum
 
+from sqlalchemy import Enum, create_engine
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -20,7 +22,8 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 class Base(DeclarativeBase):
-    pass
+    # Los StrEnum se guardan en Postgres por su valor ("pendiente"), no por su nombre ("PENDIENTE")
+    type_annotation_map = {StrEnum: Enum(StrEnum, values_callable=lambda enum: [m.value for m in enum]),}
 
 
 def get_db() -> Iterator[Session]:
