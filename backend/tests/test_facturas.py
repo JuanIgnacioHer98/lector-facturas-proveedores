@@ -18,13 +18,18 @@ def test_subir_un_pdf_crea_la_factura(cliente, empresa, almacen_temporal):
     assert respuesta.json()["estado"] == "pendiente"
     assert len(list(almacen_temporal.iterdir())) == 1  # se guardó un PDF en disco
 
+
 def test_subir_el_mismo_pdf_dos_veces_da_409(cliente, empresa):
     # Preparar
     pdf = (FACTURAS / "factura_01.pdf").read_bytes()
 
     # Ejecutar
-    primera = cliente.post("/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")})
-    segunda = cliente.post("/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")})
+    primera = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+    segunda = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
 
     # Comprobar
     assert primera.status_code == 201
