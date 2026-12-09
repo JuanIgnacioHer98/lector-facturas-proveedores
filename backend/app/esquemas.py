@@ -1,7 +1,6 @@
-from datetime import date
-from decimal import Decimal
-
 from pydantic import BaseModel, ConfigDict
+from decimal import Decimal
+from datetime import date
 
 from app.modelos import EstadoFactura
 
@@ -13,7 +12,6 @@ class FacturaCreada(BaseModel):
     estado: EstadoFactura
     hash_pdf: str
 
-
 class LineaExtraida(BaseModel):
     concepto: str | None = None
     cantidad: Decimal | None = None
@@ -21,12 +19,11 @@ class LineaExtraida(BaseModel):
     tipo_iva: Decimal | None = None
     importe: Decimal | None = None
 
-
 class FacturaExtraida(BaseModel):
     proveedor_nombre: str | None = None
-    proveedor_nif: str
-    cliente_nif: str
-    numero: int | None = None
+    proveedor_nif: str | None = None
+    cliente_nif: str | None = None
+    numero: str | None = None
     fecha_emision: date | None = None
     fecha_vencimiento: date | None = None
     lineas: list[LineaExtraida] = []
