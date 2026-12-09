@@ -14,6 +14,7 @@ dependencies = [
     "alembic>=1.14",
     "psycopg[binary]>=3.2",
     "python-multipart>=0.0.34",
+    "google-genai>=3.8.0",
 ]
 
 [dependency-groups]
