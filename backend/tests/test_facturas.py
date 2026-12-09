@@ -36,3 +36,31 @@ def test_subir_el_mismo_pdf_dos_veces_da_409(cliente, empresa):
     assert primera.json()["estado"] == "pendiente"
     assert segunda.status_code == 409
     assert segunda.json()["detail"] == "Esta factura ya fue subida"
+
+
+def test_subir_un_archivo_que_no_es_pdf_da_400(cliente, empresa):
+    # Preparar
+    contenido = b"esto no es un pdf"
+
+    # Ejecutar
+    respuesta = cliente.post(
+        "/facturas", files={"archivo": ("factura.pdf", contenido, "application/pdf")}
+    )
+
+    # Comprobar
+    assert respuesta.status_code == 400
+    assert respuesta.json()["detail"] == "El archivo no es un PDF"
+
+
+def test_archivo_vacio_da_400(cliente, empresa):
+    # Preparar
+    contenido = b""
+
+    # Ejecutar
+    respuesta = cliente.post(
+        "/facturas", files={"archivo": ("factura.pdf", contenido, "application/pdf")}
+    )
+
+    # Comprobar
+    assert respuesta.status_code == 400
+    assert respuesta.json()["detail"] == "El archivo está vacío"
