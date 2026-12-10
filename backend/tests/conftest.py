@@ -20,9 +20,9 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.db import engine, get_db  # noqa: E402
 from app.dependencias import get_empresa_actual  # noqa: E402
+from app.ia import ClienteFalso, get_cliente_ia  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modelos import Empresa  # noqa: E402
-from app.ia import ClienteFalso, get_cliente_ia  # noqa: E402
 
 
 @pytest.fixture
@@ -71,6 +71,7 @@ def almacen_temporal(tmp_path, monkeypatch):
     get_settings.cache_clear()  # para que vuelva a leer la configuración
     yield tmp_path
     get_settings.cache_clear()
+
 
 @pytest.fixture(autouse=True)
 def ia_falsa():
