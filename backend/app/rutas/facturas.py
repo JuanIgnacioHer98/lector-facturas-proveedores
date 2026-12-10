@@ -96,10 +96,10 @@ def subir_factura(
                     importe=linea.importe,
                 )
             )
-        nif = resultado.datos.proveedor_nif    
+        nif = resultado.datos.proveedor_nif
         nombre = resultado.datos.proveedor_nombre
         if nif and nombre and len(nif) == 9:
-            factura.proveedor = buscar_o_crear_proveedor(db, empresa, nif, nombre)  
+            factura.proveedor = buscar_o_crear_proveedor(db, empresa, nif, nombre)
     else:
         factura.estado = EstadoFactura.ERROR_EXTRACCION
 
