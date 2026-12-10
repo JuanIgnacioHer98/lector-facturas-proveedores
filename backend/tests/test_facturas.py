@@ -2,7 +2,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.modelos import LineaFactura
+from app.modelos import EstadoProveedor, LineaFactura, Proveedor
 
 # Carpeta datos_prueba/facturas, calculada a partir de la ubicación de este archivo
 FACTURAS = Path(__file__).parents[2] / "datos_prueba" / "facturas"
@@ -112,10 +112,39 @@ def test_se_guardan_las_lineas_que_lee_la_ia(cliente, empresa, ia_falsa, db):
 
     # Comprobar
     assert respuesta.status_code == 201
-    lineas = db.scalars(select(LineaFactura).order_by(LineaFactura.id)).all()
+    lineas = db.scalars(
+        select(LineaFactura)
+        .where(LineaFactura.factura_id == respuesta.json()["id"])
+        .order_by(LineaFactura.id)
+    ).all()
     #   que haya 2 líneas
     assert len(lineas) == 2
     #   que la primera tenga el concepto "Horas de consultoría"
     assert lineas[0].concepto == "Horas de consultoría"
     #   que la segunda tenga el importe vacío (None)
     assert lineas[1].importe is None
+
+
+def test_se_crea_el_proveedor_como_pendiente(cliente, empresa, ia_falsa, db):
+    # Preparar
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    ia_falsa.respuesta = (
+        '{"proveedor_nif": "B12345678", "proveedor_nombre": "Suministros Ejemplo S.L."}'
+    )
+
+    # Ejecutar
+    #   subí el PDF
+    respuesta = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+
+    # Comprobar
+    #   que la subida dio 201
+    assert respuesta.status_code == 201
+    proveedores = db.scalars(select(Proveedor).where(Proveedor.empresa_id == empresa.id)).all()
+    #   que haya 1 proveedor
+    assert len(proveedores) == 1
+    #   que su NIF sea "B12345678"
+    assert proveedores[0].nif == "B12345678"
+    #   que su estado sea EstadoProveedor.PENDIENTE
+    assert proveedores[0].estado == EstadoProveedor.PENDIENTE
