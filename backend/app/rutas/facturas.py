@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
-from app.esquemas import FacturaCreada
+from app.esquemas import FacturaCreada, FacturaResumen
 from app.ia import ClienteIA, get_cliente_ia
 from app.modelos import (
     Empresa,
@@ -116,3 +116,18 @@ def subir_factura(
     db.refresh(factura)
 
     return FacturaCreada.model_validate(factura)
+
+
+@router.get("")
+def listar_facturas(
+    db: Annotated[Session, Depends(get_db)],
+    empresa: Annotated[Empresa, Depends(get_empresa_actual)],
+) -> list[FacturaResumen]:
+    facturas = db.scalars(
+        select(Factura).where(Factura.empresa_id == empresa.id).order_by(Factura.creada_en.desc())
+    ).all()
+
+    resumenes = []
+    for factura in facturas:
+        resumenes.append(FacturaResumen.model_validate(factura))
+    return resumenes

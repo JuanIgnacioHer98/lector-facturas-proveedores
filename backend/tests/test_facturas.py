@@ -148,3 +148,17 @@ def test_se_crea_el_proveedor_como_pendiente(cliente, empresa, ia_falsa, db):
     assert proveedores[0].nif == "B12345678"
     #   que su estado sea EstadoProveedor.PENDIENTE
     assert proveedores[0].estado == EstadoProveedor.PENDIENTE
+
+
+def test_listar_facturas_devuelve_las_subidas(cliente, empresa):
+    # Preparar: para listar facturas, primero tiene que haber una
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    cliente.post("/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")})
+
+    # Ejecutar
+    respuesta = cliente.get("/facturas")
+
+    # Comprobar
+    assert respuesta.status_code == 200
+    assert len(respuesta.json()) == 1
+    assert respuesta.json()[0]["numero"] == "F-0001"

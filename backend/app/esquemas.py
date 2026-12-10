@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
@@ -33,3 +33,14 @@ class FacturaExtraida(BaseModel):
     base_imponible: Decimal | None = None
     cuota_iva: Decimal | None = None
     total: Decimal | None = None
+
+
+class FacturaResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)  # permite crearlo desde un objeto SQLAlchemy
+
+    id: int
+    estado: EstadoFactura
+    numero: str | None = None
+    fecha_emision: date | None = None
+    total: Decimal | None = None
+    creada_en: datetime
