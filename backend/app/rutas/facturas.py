@@ -10,7 +10,8 @@ from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada
-from app.modelos import Empresa, Factura, OrigenFactura
+from app.ia import ClienteIA, get_cliente_ia
+from app.modelos import Empresa, Extraccion, Factura, OrigenFactura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -23,6 +24,7 @@ def subir_factura(
     db: Annotated[Session, Depends(get_db)],
     # la clase se declara acá; abajo uso empresa.campo
     empresa: Annotated[Empresa, Depends(get_empresa_actual)],
+    ia: Annotated[ClienteIA, Depends(get_cliente_ia)],
 ) -> FacturaCreada:
     contenido = archivo.file.read(TAMANO_MAXIMO + 1)  # los bytes del archivo
 
@@ -54,7 +56,16 @@ def subir_factura(
         ruta_pdf=str(ruta),
         origen=OrigenFactura.WEB,
     )
+    resultado = ia.extraer(contenido)
+    extraccion = Extraccion(
+        factura=factura,
+        modelo=resultado.modelo,
+        json_ia=resultado.json_ia,
+        duracion_ms=resultado.duracion_ms,
+        error=resultado.error,
+    )
     db.add(factura)
+    db.add(extraccion)
     db.commit()
     db.refresh(factura)
 
