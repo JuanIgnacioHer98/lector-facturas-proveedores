@@ -11,7 +11,7 @@ from app.db import get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada
 from app.ia import ClienteIA, get_cliente_ia
-from app.modelos import Empresa, Extraccion, Factura, OrigenFactura
+from app.modelos import Empresa, EstadoFactura, Extraccion, Factura, OrigenFactura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -57,6 +57,18 @@ def subir_factura(
         origen=OrigenFactura.WEB,
     )
     resultado = ia.extraer(contenido)
+
+    if resultado.datos is not None:
+        factura.estado = EstadoFactura.EXTRAIDA
+        factura.numero = resultado.datos.numero
+        factura.fecha_emision = resultado.datos.fecha_emision
+        factura.fecha_vencimiento = resultado.datos.fecha_vencimiento
+        factura.base_imponible = resultado.datos.base_imponible
+        factura.cuota_iva = resultado.datos.cuota_iva
+        factura.total = resultado.datos.total
+    else:
+        factura.estado = EstadoFactura.ERROR_EXTRACCION
+
     extraccion = Extraccion(
         factura=factura,
         modelo=resultado.modelo,

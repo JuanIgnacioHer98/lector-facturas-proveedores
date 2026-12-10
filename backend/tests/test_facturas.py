@@ -15,7 +15,7 @@ def test_subir_un_pdf_crea_la_factura(cliente, empresa, almacen_temporal):
 
     # Comprobar
     assert respuesta.status_code == 201
-    assert respuesta.json()["estado"] == "pendiente"
+    assert respuesta.json()["estado"] == "extraida"
     assert len(list(almacen_temporal.iterdir())) == 1  # se guardó un PDF en disco
 
 
@@ -33,7 +33,7 @@ def test_subir_el_mismo_pdf_dos_veces_da_409(cliente, empresa):
 
     # Comprobar
     assert primera.status_code == 201
-    assert primera.json()["estado"] == "pendiente"
+    assert primera.json()["estado"] == "extraida"
     assert segunda.status_code == 409
     assert segunda.json()["detail"] == "Esta factura ya fue subida"
 
