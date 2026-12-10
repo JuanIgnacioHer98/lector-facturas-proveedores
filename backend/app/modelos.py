@@ -86,11 +86,11 @@ class LineaFactura(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     factura_id: Mapped[int] = mapped_column(ForeignKey("facturas.id"), index=True)
-    concepto: Mapped[str] = mapped_column(String(200))
+    concepto: Mapped[str | None] = mapped_column(String(200))
     cantidad: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
     precio_unitario: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
-    tipo_iva: Mapped[Decimal] = mapped_column(Numeric(4, 2))
-    importe: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    tipo_iva: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    importe: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
 
     factura: Mapped["Factura"] = relationship(back_populates="lineas")
 
