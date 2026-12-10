@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import ValidationError
 
 from app.config import get_settings
@@ -74,6 +74,11 @@ def _ms_desde(inicio: float) -> int:
 
 
 class ClienteGemini:
+    # Segundos de espera antes de cada reintento. Solo se reintenta ante errores 5xx de Google
+    # (p. ej. 503 "high demand"), que suelen ser pasajeros. Un 429 (cupo agotado) no se
+    # reintenta: volver a pedir solo gastaría intentos.
+    ESPERAS_REINTENTO = (3, 10)
+
     def __init__(self, api_key: str, modelo: str) -> None:
         self.api_key = api_key
         self.modelo = modelo
@@ -83,26 +88,39 @@ class ClienteGemini:
             return ResultadoExtraccion(self.modelo, 0, error="Falta GEMINI_API_KEY en el .env")
 
         inicio = time.perf_counter()
-        try:
-            cliente = genai.Client(api_key=self.api_key)
-            respuesta = cliente.models.generate_content(
-                model=self.modelo,
-                contents=[
-                    types.Part.from_bytes(data=pdf, mime_type="application/pdf"),
-                    PROMPT_EXTRACCION,
-                ],
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=FacturaExtraida,  # Gemini responde con esta forma
-                    temperature=0,  # sin "creatividad": mismo PDF, misma respuesta
-                ),
-            )
-            texto = respuesta.text
-        except Exception as error:  # red caída, clave inválida, límite diario agotado (429)...
-            return ResultadoExtraccion(
-                self.modelo, _ms_desde(inicio), error=f"Error al llamar a Gemini: {error}"
-            )
+        esperas = list(self.ESPERAS_REINTENTO)
+        while True:
+            try:
+                texto = self._llamar_a_gemini(pdf)
+                break
+            except errors.ServerError as error:  # 5xx: Google saturado o caído un momento
+                if not esperas:
+                    return self._error(inicio, error)
+                time.sleep(esperas.pop(0))
+            except Exception as error:  # red caída, clave inválida, cupo agotado (429)...
+                return self._error(inicio, error)
         return interpretar(texto, self.modelo, _ms_desde(inicio))
+
+    def _llamar_a_gemini(self, pdf: bytes) -> str | None:
+        cliente = genai.Client(api_key=self.api_key)
+        respuesta = cliente.models.generate_content(
+            model=self.modelo,
+            contents=[
+                types.Part.from_bytes(data=pdf, mime_type="application/pdf"),
+                PROMPT_EXTRACCION,
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=FacturaExtraida,  # Gemini responde con esta forma
+                temperature=0,  # sin "creatividad": mismo PDF, misma respuesta
+            ),
+        )
+        return respuesta.text
+
+    def _error(self, inicio: float, error: Exception) -> ResultadoExtraccion:
+        return ResultadoExtraccion(
+            self.modelo, _ms_desde(inicio), error=f"Error al llamar a Gemini: {error}"
+        )
 
 
 class ClienteFalso:

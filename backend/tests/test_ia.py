@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+from google.genai import errors
+
 from app.ia import ClienteFalso, ClienteGemini, interpretar
 
 RESPUESTA_CORRECTA = """
@@ -68,6 +70,63 @@ def test_cliente_gemini_sin_clave_da_error_sin_llamar_a_nadie():
 
     assert not resultado.ok
     assert resultado.error == "Falta GEMINI_API_KEY en el .env"
+
+
+def _gemini_que_responde(monkeypatch, *respuestas):
+    """Sustituye la llamada real a Gemini: cada intento usa la siguiente respuesta.
+
+    Una respuesta puede ser un texto (lo que devolvería Gemini) o una excepción (un fallo).
+    No se espera de verdad entre reintentos, para que el test sea instantáneo.
+    """
+    pendientes = list(respuestas)
+    llamadas = []
+
+    def llamada_falsa(self, pdf):
+        llamadas.append(pdf)
+        respuesta = pendientes.pop(0)
+        if isinstance(respuesta, Exception):
+            raise respuesta
+        return respuesta
+
+    monkeypatch.setattr(ClienteGemini, "_llamar_a_gemini", llamada_falsa)
+    monkeypatch.setattr("app.ia.time.sleep", lambda segundos: None)
+    return llamadas
+
+
+def _error_gemini(codigo, estado):
+    tipo = errors.ServerError if codigo >= 500 else errors.ClientError
+    return tipo(codigo, {"error": {"code": codigo, "message": "fallo simulado", "status": estado}})
+
+
+def test_cliente_gemini_reintenta_si_google_esta_saturado(monkeypatch):
+    llamadas = _gemini_que_responde(
+        monkeypatch, _error_gemini(503, "UNAVAILABLE"), RESPUESTA_CORRECTA
+    )
+
+    resultado = ClienteGemini(api_key="clave", modelo="m").extraer(b"%PDF-1.4")
+
+    assert resultado.ok
+    assert len(llamadas) == 2  # falló una vez y el reintento funcionó
+
+
+def test_cliente_gemini_se_rinde_tras_varios_503(monkeypatch):
+    llamadas = _gemini_que_responde(monkeypatch, *[_error_gemini(503, "UNAVAILABLE")] * 3)
+
+    resultado = ClienteGemini(api_key="clave", modelo="m").extraer(b"%PDF-1.4")
+
+    assert not resultado.ok
+    assert "503" in resultado.error
+    assert len(llamadas) == 3  # el intento original + 2 reintentos
+
+
+def test_cliente_gemini_no_reintenta_si_se_agoto_el_cupo(monkeypatch):
+    llamadas = _gemini_que_responde(monkeypatch, _error_gemini(429, "RESOURCE_EXHAUSTED"))
+
+    resultado = ClienteGemini(api_key="clave", modelo="m").extraer(b"%PDF-1.4")
+
+    assert not resultado.ok
+    assert "429" in resultado.error
+    assert len(llamadas) == 1  # reintentar con el cupo agotado solo gastaría intentos
 
 
 def test_cliente_falso_devuelve_su_respuesta_y_recuerda_el_pdf():
