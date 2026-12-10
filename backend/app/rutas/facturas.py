@@ -11,11 +11,30 @@ from app.db import get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada
 from app.ia import ClienteIA, get_cliente_ia
-from app.modelos import Empresa, EstadoFactura, Extraccion, Factura, LineaFactura, OrigenFactura
+from app.modelos import (
+    Empresa,
+    EstadoFactura,
+    Extraccion,
+    Factura,
+    LineaFactura,
+    OrigenFactura,
+    Proveedor,
+)
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
 TAMANO_MAXIMO = 10 * 1024 * 1024  # 10 MB
+
+
+def buscar_o_crear_proveedor(db: Session, empresa: Empresa, nif: str, nombre: str) -> Proveedor:
+    """Devuelve el proveedor de esta empresa con ese NIF; si no existe, lo crea como pendiente."""
+    proveedor = db.scalar(
+        select(Proveedor).where(Proveedor.empresa_id == empresa.id, Proveedor.nif == nif)
+    )
+    if proveedor is None:
+        proveedor = Proveedor(empresa_id=empresa.id, nif=nif, nombre=nombre)
+        db.add(proveedor)
+    return proveedor
 
 
 @router.post("", status_code=201)
