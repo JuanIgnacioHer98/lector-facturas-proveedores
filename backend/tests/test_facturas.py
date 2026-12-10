@@ -64,3 +64,23 @@ def test_archivo_vacio_da_400(cliente, empresa):
     # Comprobar
     assert respuesta.status_code == 400
     assert respuesta.json()["detail"] == "El archivo está vacío"
+
+
+def test_si_la_ia_falla_la_factura_queda_con_error_de_extraccion(cliente, empresa, ia_falsa):
+    # Preparar
+    #   leé factura_01.pdf (como en los otros tests)
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    #   hacé que la IA falsa falle (la línea de arriba)
+    ia_falsa.error = "429: cupo diario agotado"
+
+    # Ejecutar
+    #   subí el PDF
+    respuesta = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+
+    # Comprobar
+    #   el código es 201 (la factura se guardó igual)
+    assert respuesta.status_code == 201
+    #   el estado es "error_extraccion"
+    assert respuesta.json()["estado"] == "error_extraccion"
