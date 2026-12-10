@@ -1,5 +1,9 @@
 from pathlib import Path
 
+from sqlalchemy import select
+
+from app.modelos import LineaFactura
+
 # Carpeta datos_prueba/facturas, calculada a partir de la ubicación de este archivo
 FACTURAS = Path(__file__).parents[2] / "datos_prueba" / "facturas"
 
@@ -84,3 +88,34 @@ def test_si_la_ia_falla_la_factura_queda_con_error_de_extraccion(cliente, empres
     assert respuesta.status_code == 201
     #   el estado es "error_extraccion"
     assert respuesta.json()["estado"] == "error_extraccion"
+
+
+def test_se_guardan_las_lineas_que_lee_la_ia(cliente, empresa, ia_falsa, db):
+    # Preparar
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    ia_falsa.respuesta = """
+    {
+      "numero": "F-0001",
+      "lineas": [
+        {"concepto": "Horas de consultoría", "cantidad": 6, "precio_unitario": 55,
+         "tipo_iva": 21, "importe": 330},
+        {"concepto": "Desplazamiento", "importe": null}
+      ]
+    }
+    """
+
+    # Ejecutar
+    #   subí el PDF (como en los otros tests)
+    respuesta = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+
+    # Comprobar
+    assert respuesta.status_code == 201
+    lineas = db.scalars(select(LineaFactura).order_by(LineaFactura.id)).all()
+    #   que haya 2 líneas
+    assert len(lineas) == 2
+    #   que la primera tenga el concepto "Horas de consultoría"
+    assert lineas[0].concepto == "Horas de consultoría"
+    #   que la segunda tenga el importe vacío (None)
+    assert lineas[1].importe is None

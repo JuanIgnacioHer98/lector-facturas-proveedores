@@ -11,7 +11,7 @@ from app.db import get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada
 from app.ia import ClienteIA, get_cliente_ia
-from app.modelos import Empresa, EstadoFactura, Extraccion, Factura, OrigenFactura
+from app.modelos import Empresa, EstadoFactura, Extraccion, Factura, LineaFactura, OrigenFactura
 
 router = APIRouter(prefix="/facturas", tags=["facturas"])
 
@@ -66,6 +66,17 @@ def subir_factura(
         factura.base_imponible = resultado.datos.base_imponible
         factura.cuota_iva = resultado.datos.cuota_iva
         factura.total = resultado.datos.total
+
+        for linea in resultado.datos.lineas:
+            factura.lineas.append(
+                LineaFactura(
+                    concepto=linea.concepto,
+                    cantidad=linea.cantidad,
+                    precio_unitario=linea.precio_unitario,
+                    tipo_iva=linea.tipo_iva,
+                    importe=linea.importe,
+                )
+            )
     else:
         factura.estado = EstadoFactura.ERROR_EXTRACCION
 
