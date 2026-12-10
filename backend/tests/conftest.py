@@ -22,6 +22,7 @@ from app.db import engine, get_db  # noqa: E402
 from app.dependencias import get_empresa_actual  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modelos import Empresa  # noqa: E402
+from app.ia import ClienteFalso, get_cliente_ia  # noqa: E402
 
 
 @pytest.fixture
@@ -70,3 +71,13 @@ def almacen_temporal(tmp_path, monkeypatch):
     get_settings.cache_clear()  # para que vuelva a leer la configuración
     yield tmp_path
     get_settings.cache_clear()
+
+@pytest.fixture(autouse=True)
+def ia_falsa():
+    """Ningún test llama a Gemini: la API usa siempre este ClienteFalso.
+
+    Un test puede cambiar lo que responde, p. ej.: ia_falsa.error = "429: cupo agotado".
+    """
+    falsa = ClienteFalso(respuesta='{"numero": "F-0001", "total": 121.00}')
+    app.dependency_overrides[get_cliente_ia] = lambda: falsa
+    return falsa
