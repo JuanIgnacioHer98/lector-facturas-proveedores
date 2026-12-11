@@ -2,7 +2,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.modelos import EstadoProveedor, LineaFactura, Proveedor
+from app.modelos import Empresa, EstadoProveedor, Factura, LineaFactura, OrigenFactura, Proveedor
 
 # Carpeta datos_prueba/facturas, calculada a partir de la ubicación de este archivo
 FACTURAS = Path(__file__).parents[2] / "datos_prueba" / "facturas"
@@ -162,3 +162,41 @@ def test_listar_facturas_devuelve_las_subidas(cliente, empresa):
     assert respuesta.status_code == 200
     assert len(respuesta.json()) == 1
     assert respuesta.json()[0]["numero"] == "F-0001"
+
+
+def test_ver_factura_devuelve_el_detalle(cliente, empresa):
+    with open(FACTURAS / "factura_01.pdf", "rb") as f:
+        subida = cliente.post(
+            "/facturas", files={"archivo": ("factura_01.pdf", f, "application/pdf")}
+        )
+    factura_id = subida.json()["id"]
+
+    respuesta = cliente.get(f"/facturas/{factura_id}")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["id"] == factura_id
+    assert respuesta.json()["numero"] == "F-0001"
+
+
+def test_ver_factura_inexistente_da_404(cliente, empresa):
+    respuesta = cliente.get("/facturas/999999")
+
+    assert respuesta.status_code == 404
+
+
+def test_otra_empresa_no_puede_ver_mi_factura(cliente, db, empresa):
+    # Arrange: una factura que pertenece a OTRA empresa, creada directo en la base
+    otra = Empresa(nombre="Otra Empresa S.L.", nif="B11111111")
+    db.add(otra)
+    db.flush()
+    factura_ajena = Factura(
+        empresa_id=otra.id, hash_pdf="x" * 64, ruta_pdf="no/importa.pdf", origen=OrigenFactura.WEB
+    )
+    db.add(factura_ajena)
+    db.flush()
+
+    # Act: la empresa "actual" (la del fixture) intenta verla
+    respuesta = cliente.get(f"/facturas/{factura_ajena.id}")
+
+    # Assert: 404, como si no existiera
+    assert respuesta.status_code == 404
