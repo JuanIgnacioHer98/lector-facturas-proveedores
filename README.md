@@ -20,10 +20,19 @@ docker compose up --build
 - API: http://localhost:8000/salud
 - Documentación interactiva: http://localhost:8000/docs
 
+## Desarrollo sin Docker para la API
+
+Levanta Postgres, carga el `.env` en la terminal (con `localhost` como host de la base) y deja la terminal en `backend/`:
+
+```bash
+source scripts/entorno.sh
+uv run uvicorn app.main:app --reload
+```
+
 ## Tests
 
 ```bash
-cd backend
+source scripts/entorno.sh
 uv sync
 uv run pytest
 ```
