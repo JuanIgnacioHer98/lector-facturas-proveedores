@@ -4,12 +4,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
-from app.esquemas import FacturaCreada, FacturaResumen
+from app.esquemas import FacturaCreada, FacturaDetalle, FacturaResumen
 from app.ia import ClienteIA, get_cliente_ia
 from app.modelos import (
     Empresa,
@@ -131,3 +131,19 @@ def listar_facturas(
     for factura in facturas:
         resumenes.append(FacturaResumen.model_validate(factura))
     return resumenes
+
+
+@router.get("/{factura_id}")
+def ver_factura(
+    factura_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    empresa: Annotated[Empresa, Depends(get_empresa_actual)],
+) -> FacturaDetalle:
+    factura = db.scalar(
+        select(Factura)
+        .where(Factura.id == factura_id, Factura.empresa_id == empresa.id)
+        .options(selectinload(Factura.lineas), selectinload(Factura.proveedor))
+    )
+    if factura is None:
+        raise HTTPException(status_code=404, detail="Factura no encontrada")
+    return FacturaDetalle.model_validate(factura)

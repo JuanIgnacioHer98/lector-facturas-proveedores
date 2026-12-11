@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.modelos import EstadoFactura
+from app.modelos import EstadoFactura, EstadoProveedor
 
 
 class FacturaCreada(BaseModel):
@@ -44,3 +44,30 @@ class FacturaResumen(BaseModel):
     fecha_emision: date | None = None
     total: Decimal | None = None
     creada_en: datetime
+
+
+class LineaDetalle(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    concepto: str | None
+    cantidad: Decimal | None
+    precio_unitario: Decimal | None
+    tipo_iva: Decimal | None
+    importe: Decimal | None
+
+
+class ProveedorResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nif: str
+    nombre: str
+    estado: EstadoProveedor
+
+
+class FacturaDetalle(FacturaResumen):
+    fecha_vencimiento: date | None
+    base_imponible: Decimal | None
+    cuota_iva: Decimal | None
+    proveedor: ProveedorResumen | None
+    lineas: list[LineaDetalle]
