@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada, FacturaDetalle, FacturaResumen
-from app.ia import ClienteIA, get_cliente_ia
+from app.ia import ClienteIA, ResultadoExtraccion, get_cliente_ia
 from app.modelos import (
     Empresa,
     EstadoFactura,
@@ -35,6 +35,46 @@ def buscar_o_crear_proveedor(db: Session, empresa: Empresa, nif: str, nombre: st
         proveedor = Proveedor(empresa_id=empresa.id, nif=nif, nombre=nombre)
         db.add(proveedor)
     return proveedor
+
+
+def aplicar_extraccion(
+    db: Session, empresa: Empresa, factura: Factura, resultado: ResultadoExtraccion
+) -> None:
+    """Vuelca en la factura lo que leyó la IA (o marca el error) y guarda el intento."""
+    if resultado.datos is not None:
+        factura.estado = EstadoFactura.EXTRAIDA
+        factura.numero = resultado.datos.numero
+        factura.fecha_emision = resultado.datos.fecha_emision
+        factura.fecha_vencimiento = resultado.datos.fecha_vencimiento
+        factura.base_imponible = resultado.datos.base_imponible
+        factura.cuota_iva = resultado.datos.cuota_iva
+        factura.total = resultado.datos.total
+
+        for linea in resultado.datos.lineas:
+            factura.lineas.append(
+                LineaFactura(
+                    concepto=linea.concepto,
+                    cantidad=linea.cantidad,
+                    precio_unitario=linea.precio_unitario,
+                    tipo_iva=linea.tipo_iva,
+                    importe=linea.importe,
+                )
+            )
+        nif = resultado.datos.proveedor_nif
+        nombre = resultado.datos.proveedor_nombre
+        if nif and nombre and len(nif) == 9:
+            factura.proveedor = buscar_o_crear_proveedor(db, empresa, nif, nombre)
+    else:
+        factura.estado = EstadoFactura.ERROR_EXTRACCION
+
+    extraccion = Extraccion(
+        factura=factura,
+        modelo=resultado.modelo,
+        json_ia=resultado.json_ia,
+        duracion_ms=resultado.duracion_ms,
+        error=resultado.error,
+    )
+    db.add(extraccion)
 
 
 @router.post("", status_code=201)
@@ -76,42 +116,9 @@ def subir_factura(
         origen=OrigenFactura.WEB,
     )
     resultado = ia.extraer(contenido)
+    aplicar_extraccion(db, empresa, factura, resultado)
 
-    if resultado.datos is not None:
-        factura.estado = EstadoFactura.EXTRAIDA
-        factura.numero = resultado.datos.numero
-        factura.fecha_emision = resultado.datos.fecha_emision
-        factura.fecha_vencimiento = resultado.datos.fecha_vencimiento
-        factura.base_imponible = resultado.datos.base_imponible
-        factura.cuota_iva = resultado.datos.cuota_iva
-        factura.total = resultado.datos.total
-
-        for linea in resultado.datos.lineas:
-            factura.lineas.append(
-                LineaFactura(
-                    concepto=linea.concepto,
-                    cantidad=linea.cantidad,
-                    precio_unitario=linea.precio_unitario,
-                    tipo_iva=linea.tipo_iva,
-                    importe=linea.importe,
-                )
-            )
-        nif = resultado.datos.proveedor_nif
-        nombre = resultado.datos.proveedor_nombre
-        if nif and nombre and len(nif) == 9:
-            factura.proveedor = buscar_o_crear_proveedor(db, empresa, nif, nombre)
-    else:
-        factura.estado = EstadoFactura.ERROR_EXTRACCION
-
-    extraccion = Extraccion(
-        factura=factura,
-        modelo=resultado.modelo,
-        json_ia=resultado.json_ia,
-        duracion_ms=resultado.duracion_ms,
-        error=resultado.error,
-    )
     db.add(factura)
-    db.add(extraccion)
     db.commit()
     db.refresh(factura)
 
