@@ -200,3 +200,41 @@ def test_otra_empresa_no_puede_ver_mi_factura(cliente, db, empresa):
 
     # Assert: 404, como si no existiera
     assert respuesta.status_code == 404
+
+
+def test_reintentar_extraccion_completa_la_factura(cliente, empresa, ia_falsa):
+    # Arrange: se sube la factura con la IA fallando
+    ia_falsa.error = "503: Gemini saturado"
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    subida = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+    assert subida.json()["estado"] == "error_extraccion"
+
+    # la IA se recupera: ya no hay error
+    ia_falsa.error = None
+    # Act
+    respuesta = cliente.post(f"/facturas/{subida.json()['id']}/extraer")
+
+    # Assert
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "extraida"
+    assert respuesta.json()["numero"] == "F-0001"
+
+
+def test_reintentar_una_factura_ya_extraida_da_409(cliente, empresa):
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+    subida = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+
+    respuesta = cliente.post(f"/facturas/{subida.json()['id']}/extraer")
+
+    assert respuesta.status_code == 409
+
+
+def test_reintentar_una_factura_inexistente_da_404(cliente, empresa):
+    respuesta = cliente.post("/facturas/999999/extraer")
+
+    assert respuesta.status_code == 404
+    assert respuesta.json()["detail"] == "Factura no encontrada"

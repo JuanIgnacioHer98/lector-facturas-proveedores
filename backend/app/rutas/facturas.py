@@ -154,3 +154,30 @@ def ver_factura(
     if factura is None:
         raise HTTPException(status_code=404, detail="Factura no encontrada")
     return FacturaDetalle.model_validate(factura)
+
+
+@router.post("/{factura_id}/extraer")
+def reintentar_extraccion(
+    factura_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    empresa: Annotated[Empresa, Depends(get_empresa_actual)],
+    ia: Annotated[ClienteIA, Depends(get_cliente_ia)],
+) -> FacturaDetalle:
+    """Vuelve a mandar a la IA el PDF ya guardado de una factura que no se pudo leer."""
+    factura = db.scalar(
+        select(Factura).where(Factura.id == factura_id, Factura.empresa_id == empresa.id)
+    )
+    if factura is None:
+        raise HTTPException(status_code=404, detail="Factura no encontrada")
+    if factura.estado not in (EstadoFactura.PENDIENTE, EstadoFactura.ERROR_EXTRACCION):
+        raise HTTPException(
+            status_code=409, detail="Solo se puede reintentar una factura pendiente o con error"
+        )
+
+    contenido = Path(factura.ruta_pdf).read_bytes()
+    resultado = ia.extraer(contenido)
+    aplicar_extraccion(db, empresa, factura, resultado)
+
+    db.commit()
+    db.refresh(factura)
+    return FacturaDetalle.model_validate(factura)
