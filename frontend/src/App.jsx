@@ -1,20 +1,55 @@
 import { useEffect, useState } from 'react'
 
+// Pide la lista de facturas a la API (GET /facturas)
+async function pedirFacturas() {
+  const respuesta = await fetch('/facturas')
+  return respuesta.json()
+}
+
 function App() {
   const [facturas, setFacturas] = useState([])
+  const [archivo, setArchivo] = useState(null)
+  const [mensaje, setMensaje] = useState('')
 
+  // Al abrir la página: pedir las facturas y guardarlas
   useEffect(() => {
-    async function cargarFacturas() {
-      const respuesta = await fetch('/facturas')
-      const datos = await respuesta.json()
-      setFacturas(datos)
-    }
-    cargarFacturas()
+    pedirFacturas().then(setFacturas)
   }, [])
+
+  async function subirFactura(evento) {
+    evento.preventDefault() // sin esto, el navegador recargaría la página al enviar
+    if (archivo === null) {
+      setMensaje('Elegí un PDF primero.')
+      return
+    }
+
+    const formulario = new FormData()
+    formulario.append('archivo', archivo) // mismo nombre que el parámetro de subir_factura
+    const respuesta = await fetch('/facturas', { method: 'POST', body: formulario })
+    const datos = await respuesta.json()
+
+    if (respuesta.ok) {
+      setMensaje(`Factura ${datos.id} subida. Estado: ${datos.estado}.`)
+      setFacturas(await pedirFacturas())
+    } else {
+      setMensaje(`No se pudo subir: ${datos.detail}`)
+    }
+  }
 
   return (
     <main>
       <h1>Facturas de proveedores</h1>
+
+      <form onSubmit={subirFactura}>
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={(evento) => setArchivo(evento.target.files[0])}
+        />
+        <button type="submit">Subir</button>
+      </form>
+      {mensaje && <p>{mensaje}</p>}
+
       <table>
         <thead>
           <tr>
