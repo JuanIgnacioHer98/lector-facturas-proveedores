@@ -6,6 +6,7 @@ Los tests usan una base de datos Postgres real:
 """
 
 import os
+from contextlib import nullcontext
 
 # Debe definirse antes de importar la app, porque app.db crea el engine al importarse.
 os.environ.setdefault(
@@ -34,7 +35,7 @@ def cliente():
 
 
 @pytest.fixture
-def db():
+def db(monkeypatch):
     """Sesión de BD para un test: todo lo que se guarde se deshace al terminar.
 
     Abre una transacción "de afuera" y la sesión trabaja dentro de ella. Los db.commit()
@@ -46,6 +47,9 @@ def db():
     sesion = Session(bind=conexion, join_transaction_mode="create_savepoint")
 
     app.dependency_overrides[get_db] = lambda: sesion  # la API usa esta misma sesión
+    # Las tareas en segundo plano abren su propia sesión con SessionLocal(); en los tests
+    # les damos esta misma (nullcontext evita que el "with" la cierre al terminar).
+    monkeypatch.setattr("app.rutas.facturas.SessionLocal", lambda: nullcontext(sesion))
     yield sesion
 
     sesion.close()

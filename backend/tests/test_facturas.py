@@ -19,7 +19,7 @@ def test_subir_un_pdf_crea_la_factura(cliente, empresa, almacen_temporal):
 
     # Comprobar
     assert respuesta.status_code == 201
-    assert respuesta.json()["estado"] == "extraida"
+    assert respuesta.json()["estado"] == "procesando"
     assert len(list(almacen_temporal.iterdir())) == 1  # se guardó un PDF en disco
 
 
@@ -37,7 +37,7 @@ def test_subir_el_mismo_pdf_dos_veces_da_409(cliente, empresa):
 
     # Comprobar
     assert primera.status_code == 201
-    assert primera.json()["estado"] == "extraida"
+    assert primera.json()["estado"] == "procesando"
     assert segunda.status_code == 409
     assert segunda.json()["detail"] == "Esta factura ya fue subida"
 
@@ -87,7 +87,8 @@ def test_si_la_ia_falla_la_factura_queda_con_error_de_extraccion(cliente, empres
     #   el código es 201 (la factura se guardó igual)
     assert respuesta.status_code == 201
     #   el estado es "error_extraccion"
-    assert respuesta.json()["estado"] == "error_extraccion"
+    detalle = cliente.get(f"/facturas/{respuesta.json()['id']}")
+    assert detalle.json()["estado"] == "error_extraccion"
 
 
 def test_se_guardan_las_lineas_que_lee_la_ia(cliente, empresa, ia_falsa, db):
@@ -209,7 +210,8 @@ def test_reintentar_extraccion_completa_la_factura(cliente, empresa, ia_falsa):
     subida = cliente.post(
         "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
     )
-    assert subida.json()["estado"] == "error_extraccion"
+    detalle = cliente.get(f"/facturas/{subida.json()['id']}")
+    assert detalle.json()["estado"] == "error_extraccion"
 
     # la IA se recupera: ya no hay error
     ia_falsa.error = None
@@ -238,3 +240,16 @@ def test_reintentar_una_factura_inexistente_da_404(cliente, empresa):
 
     assert respuesta.status_code == 404
     assert respuesta.json()["detail"] == "Factura no encontrada"
+
+
+def test_subir_responde_procesando_y_despues_queda_extraida(cliente, empresa):
+    pdf = (FACTURAS / "factura_01.pdf").read_bytes()
+
+    subida = cliente.post(
+        "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
+    )
+    detalle = cliente.get(f"/facturas/{subida.json()['id']}")
+
+    assert subida.json()["estado"] == "procesando"
+    assert detalle.json()["estado"] == "extraida"
+    assert detalle.json()["numero"] == "F-0001"

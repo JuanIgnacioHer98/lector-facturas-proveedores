@@ -2,12 +2,12 @@ import hashlib
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
-from app.db import get_db
+from app.db import SessionLocal, get_db
 from app.dependencias import get_empresa_actual
 from app.esquemas import FacturaCreada, FacturaDetalle, FacturaResumen
 from app.ia import ClienteIA, ResultadoExtraccion, get_cliente_ia
@@ -77,6 +77,19 @@ def aplicar_extraccion(
     db.add(extraccion)
 
 
+def procesar_factura(factura_id: int, ia: ClienteIA) -> None:
+    """Tarea en segundo plano: lee con la IA el PDF guardado y guarda el resultado.
+
+    Abre su propia sesión: la de la petición ya se cerró cuando esto se ejecuta.
+    """
+    with SessionLocal() as db:
+        factura = db.get(Factura, factura_id)
+        contenido = Path(factura.ruta_pdf).read_bytes()
+        resultado = ia.extraer(contenido)
+        aplicar_extraccion(db, factura.empresa, factura, resultado)
+        db.commit()
+
+
 @router.post("", status_code=201)
 def subir_factura(
     archivo: UploadFile,
@@ -84,6 +97,7 @@ def subir_factura(
     # la clase se declara acá; abajo uso empresa.campo
     empresa: Annotated[Empresa, Depends(get_empresa_actual)],
     ia: Annotated[ClienteIA, Depends(get_cliente_ia)],
+    tareas: BackgroundTasks,
 ) -> FacturaCreada:
     contenido = archivo.file.read(TAMANO_MAXIMO + 1)  # los bytes del archivo
 
@@ -114,13 +128,15 @@ def subir_factura(
         hash_pdf=huella,
         ruta_pdf=str(ruta),
         origen=OrigenFactura.WEB,
+        estado=EstadoFactura.PROCESANDO,
     )
-    resultado = ia.extraer(contenido)
-    aplicar_extraccion(db, empresa, factura, resultado)
 
     db.add(factura)
     db.commit()
     db.refresh(factura)
+
+    # Se ejecuta DESPUÉS de enviar la respuesta: el usuario no espera a Gemini
+    tareas.add_task(procesar_factura, factura.id, ia)
 
     return FacturaCreada.model_validate(factura)
 
