@@ -276,4 +276,4 @@ dependió mucho de código ajeno.
 5. Abrir él los PR de la fase 1 y de la fase 2, con descripción propia.
 
 ### Lo que me llevo
-_(Pendiente: lo escribe Juan.)_
+-
