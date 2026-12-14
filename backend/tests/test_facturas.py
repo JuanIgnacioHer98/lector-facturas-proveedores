@@ -72,21 +72,18 @@ def test_archivo_vacio_da_400(cliente, empresa):
 
 def test_si_la_ia_falla_la_factura_queda_con_error_de_extraccion(cliente, empresa, ia_falsa):
     # Preparar
-    #   leé factura_01.pdf (como en los otros tests)
     pdf = (FACTURAS / "factura_01.pdf").read_bytes()
-    #   hacé que la IA falsa falle (la línea de arriba)
     ia_falsa.error = "429: cupo diario agotado"
 
     # Ejecutar
-    #   subí el PDF
     respuesta = cliente.post(
         "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
     )
 
     # Comprobar
-    #   el código es 201 (la factura se guardó igual)
+    # 201 aunque la IA falle: la factura se guarda igual y se puede reintentar
     assert respuesta.status_code == 201
-    #   el estado es "error_extraccion"
+    # el error se ve en el detalle, porque la extracción corre en segundo plano
     detalle = cliente.get(f"/facturas/{respuesta.json()['id']}")
     assert detalle.json()["estado"] == "error_extraccion"
 
@@ -106,7 +103,6 @@ def test_se_guardan_las_lineas_que_lee_la_ia(cliente, empresa, ia_falsa, db):
     """
 
     # Ejecutar
-    #   subí el PDF (como en los otros tests)
     respuesta = cliente.post(
         "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
     )
@@ -118,11 +114,9 @@ def test_se_guardan_las_lineas_que_lee_la_ia(cliente, empresa, ia_falsa, db):
         .where(LineaFactura.factura_id == respuesta.json()["id"])
         .order_by(LineaFactura.id)
     ).all()
-    #   que haya 2 líneas
     assert len(lineas) == 2
-    #   que la primera tenga el concepto "Horas de consultoría"
     assert lineas[0].concepto == "Horas de consultoría"
-    #   que la segunda tenga el importe vacío (None)
+    # un dato que la IA no pudo leer se guarda vacío, no se inventa
     assert lineas[1].importe is None
 
 
@@ -134,20 +128,16 @@ def test_se_crea_el_proveedor_como_pendiente(cliente, empresa, ia_falsa, db):
     )
 
     # Ejecutar
-    #   subí el PDF
     respuesta = cliente.post(
         "/facturas", files={"archivo": ("factura_01.pdf", pdf, "application/pdf")}
     )
 
     # Comprobar
-    #   que la subida dio 201
     assert respuesta.status_code == 201
     proveedores = db.scalars(select(Proveedor).where(Proveedor.empresa_id == empresa.id)).all()
-    #   que haya 1 proveedor
     assert len(proveedores) == 1
-    #   que su NIF sea "B12345678"
     assert proveedores[0].nif == "B12345678"
-    #   que su estado sea EstadoProveedor.PENDIENTE
+    # un proveedor nuevo queda pendiente hasta que una persona lo verifique
     assert proveedores[0].estado == EstadoProveedor.PENDIENTE
 
 
@@ -186,7 +176,7 @@ def test_ver_factura_inexistente_da_404(cliente, empresa):
 
 
 def test_otra_empresa_no_puede_ver_mi_factura(cliente, db, empresa):
-    # Arrange: una factura que pertenece a OTRA empresa, creada directo en la base
+    # Preparar: una factura que pertenece a OTRA empresa, creada directo en la base
     otra = Empresa(nombre="Otra Empresa S.L.", nif="B11111111")
     db.add(otra)
     db.flush()
@@ -196,15 +186,15 @@ def test_otra_empresa_no_puede_ver_mi_factura(cliente, db, empresa):
     db.add(factura_ajena)
     db.flush()
 
-    # Act: la empresa "actual" (la del fixture) intenta verla
+    # Ejecutar: la empresa "actual" (la del fixture) intenta verla
     respuesta = cliente.get(f"/facturas/{factura_ajena.id}")
 
-    # Assert: 404, como si no existiera
+    # Comprobar: 404, como si no existiera
     assert respuesta.status_code == 404
 
 
 def test_reintentar_extraccion_completa_la_factura(cliente, empresa, ia_falsa):
-    # Arrange: se sube la factura con la IA fallando
+    # Preparar: se sube la factura con la IA fallando
     ia_falsa.error = "503: Gemini saturado"
     pdf = (FACTURAS / "factura_01.pdf").read_bytes()
     subida = cliente.post(
@@ -215,10 +205,10 @@ def test_reintentar_extraccion_completa_la_factura(cliente, empresa, ia_falsa):
 
     # la IA se recupera: ya no hay error
     ia_falsa.error = None
-    # Act
+    # Ejecutar
     respuesta = cliente.post(f"/facturas/{subida.json()['id']}/extraer")
 
-    # Assert
+    # Comprobar
     assert respuesta.status_code == 200
     assert respuesta.json()["estado"] == "extraida"
     assert respuesta.json()["numero"] == "F-0001"
