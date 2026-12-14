@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import DetalleFactura from './DetalleFactura.jsx'
+
 // Pide la lista de facturas a la API (GET /facturas)
 async function pedirFacturas() {
   const respuesta = await fetch('/facturas')
@@ -10,11 +12,31 @@ function App() {
   const [facturas, setFacturas] = useState([])
   const [archivo, setArchivo] = useState(null)
   const [mensaje, setMensaje] = useState('')
+  const [detalle, setDetalle] = useState(null) // la factura abierta, o null si no hay ninguna
 
   // Al abrir la página: pedir las facturas y guardarlas
   useEffect(() => {
     pedirFacturas().then(setFacturas)
   }, [])
+
+  // Mientras alguna factura esté "procesando", volver a pedir la lista cada 3 segundos
+  const hayProcesando = facturas.some((factura) => factura.estado === 'procesando')
+
+  useEffect(() => {
+    if (!hayProcesando) {
+      return
+    }
+    const temporizador = setInterval(() => {
+      pedirFacturas().then(setFacturas)
+    }, 3000)
+    return () => clearInterval(temporizador) // al terminar, se apaga
+  }, [hayProcesando])
+
+  // Al hacer clic en una fila: pedir el detalle de esa factura (GET /facturas/{id})
+  async function verDetalle(id) {
+    const respuesta = await fetch(`/facturas/${id}`)
+    setDetalle(await respuesta.json())
+  }
 
   async function subirFactura(evento) {
     evento.preventDefault() // sin esto, el navegador recargaría la página al enviar
@@ -62,7 +84,7 @@ function App() {
         </thead>
         <tbody>
           {facturas.map((factura) => (
-            <tr key={factura.id}>
+            <tr key={factura.id} className="fila" onClick={() => verDetalle(factura.id)}>
               <td>{factura.id}</td>
               <td>{factura.numero ?? '—'}</td>
               <td>{factura.fecha_emision ?? '—'}</td>
@@ -72,6 +94,8 @@ function App() {
           ))}
         </tbody>
       </table>
+
+      {detalle && <DetalleFactura factura={detalle} alCerrar={() => setDetalle(null)} />}
     </main>
   )
 }
