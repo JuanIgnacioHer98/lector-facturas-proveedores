@@ -6,7 +6,9 @@ que todo cuadre y una persona solo revisa las dudosas y aprueba.
 
 > **La IA propone, el código valida y una persona decide.**
 
-Estado: **fase 0 — preparación** (repo, Docker, base de datos, tests y CI).
+Estado: **fase 1 — extracción terminada.** Se sube un PDF desde la web, Gemini lo lee en
+segundo plano y la factura aparece con proveedor, fechas, líneas y totales. La validación con
+reglas de negocio y la revisión por una persona llegan en la fase 2 (ver [plan](docs/plan.md)).
 
 ## Arrancar en local
 
@@ -28,6 +30,18 @@ Levanta Postgres, carga el `.env` en la terminal (con `localhost` como host de l
 source scripts/entorno.sh
 uv run uvicorn app.main:app --reload
 ```
+
+## Frontend
+
+Requisitos: Node (versión LTS) y la API corriendo en el puerto 8000. En otra terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir http://localhost:5173. Más detalles en [frontend/README.md](frontend/README.md).
 
 ## Tests
 

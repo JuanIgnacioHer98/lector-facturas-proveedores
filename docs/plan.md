@@ -3,7 +3,7 @@
 Versión de trabajo para Claude Code. El documento completo (stack, despliegue, riesgos y fuentes)
 está en el doc «Plan de ejecución: procesado automático de facturas de proveedores».
 
-**Fase actual: 0 — Preparación**
+**Fase actual: 1 — Extracción (terminada, pendiente de PR)**
 
 ## Modelo de datos
 
@@ -49,21 +49,28 @@ Sin errores → *validada*; con al menos un error → *requiere revisión*. Los 
 **Terminado cuando:** `docker compose up` levanta la API y Postgres, y el CI está en verde.
 
 ### Fase 1. Extracción (MVP)
-- [ ] Tablas `empresas`, `proveedores`, `facturas`, `lineas_factura`, `extracciones` + migración
-- [ ] `POST /facturas`: recibe el PDF, calcula su hash, rechaza repetidos, lo guarda en disco
-- [ ] `ia.py`, única puerta a Gemini: PDF + esquema de salida, respuesta validada con Pydantic
-- [ ] Cliente falso de Gemini para los tests
-- [ ] Procesado con `BackgroundTasks` de FastAPI
-- [ ] `GET /facturas` y `GET /facturas/{id}`
-- [ ] Frontend mínimo en React: subir un PDF y ver la lista
+- [x] Tablas `empresas`, `proveedores`, `facturas`, `lineas_factura`, `extracciones` + migración
+- [x] `POST /facturas`: recibe el PDF, calcula su hash, rechaza repetidos, lo guarda en disco
+- [x] `ia.py`, única puerta a Gemini: PDF + esquema de salida, respuesta validada con Pydantic
+- [x] Cliente falso de Gemini para los tests
+- [x] Procesado con `BackgroundTasks` de FastAPI
+- [x] `GET /facturas` y `GET /facturas/{id}`
+- [x] Frontend mínimo en React: subir un PDF y ver la lista
 
-**Terminado cuando:** subes una factura de prueba desde la web y aparece con proveedor, fecha, líneas y total.
+Añadido durante la fase (no estaba en el plan):
+- [x] `POST /facturas/{id}/extraer`: reintenta la extracción con el PDF ya guardado (surgió de dos 503 reales de Gemini)
+- [x] Reintentos automáticos ante errores 5xx de Gemini (esperas de 3 y 10 s; nunca ante 429)
+- [x] Proveedor buscado por NIF o creado como pendiente al extraer (adelanto de la fase 2)
+- [x] Detalle de factura en el frontend y actualización automática mientras hay facturas procesando
+- [x] `scripts/entorno.sh` para preparar la terminal en un comando, y job de frontend en el CI
+
+**Terminado cuando:** subes una factura de prueba desde la web y aparece con proveedor, fecha, líneas y total. ✅
 
 ### Fase 2. Validación y revisión
 - [ ] `validacion.py` con las reglas de la tabla y tests de cada regla
 - [ ] Tabla `incidencias_validacion`
 - [ ] Máquina de estados: una sola función que cambia el estado y rechaza transiciones no permitidas
-- [ ] Maestro de proveedores: asociar por NIF o crear como pendiente
+- [ ] Maestro de proveedores: asociar por NIF o crear como pendiente (la asociación básica ya existe desde la fase 1)
 - [ ] `PATCH /facturas/{id}` (vuelve a validar al guardar)
 - [ ] `POST /facturas/{id}/aprobar` y `/rechazar`
 - [ ] Bandeja de pendientes y vista de revisión (PDF + campos editables + incidencias)
@@ -100,3 +107,19 @@ Sin errores → *validada*; con al menos un error → *requiere revisión*. Los 
 - [ ] Publicación en LinkedIn
 
 **Terminado cuando:** la URL pública funciona desde el móvil de otra persona.
+
+## Limitaciones conocidas
+
+- **Facturas trabadas en `procesando`:** si la API se reinicia mientras una tarea de
+  `BackgroundTasks` está en marcha, la tarea se pierde y la factura queda en `procesando`.
+  `POST /facturas/{id}/extraer` no la acepta (solo reintenta `pendiente` y `error_extraccion`),
+  y el frontend sigue consultando la lista cada 3 s. Lo resuelve la cola de la fase 3.
+- **Sin login:** la empresa actual es siempre la primera de la base (`get_empresa_actual`).
+  Todas las consultas ya filtran por empresa; en la fase 4 la decidirá el usuario autenticado.
+
+## Posibles ampliaciones
+
+- **Modo gestoría:** un mismo usuario con acceso a varias empresas (por ejemplo, una asesoría
+  que lleva las facturas de sus clientes) y un selector de empresa. El modelo ya separa los datos
+  por `empresa_id`; haría falta una relación usuario-empresa (fase 4) y cambiar solo
+  `get_empresa_actual`.
