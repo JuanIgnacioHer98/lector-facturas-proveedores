@@ -221,7 +221,9 @@ class Factura:
         """Calcula los importes y, si toca, introduce el error a propósito."""
         bases: dict[int, Decimal] = {}
         for linea in self.lineas:
-            bases[linea.tipo_iva] = bases.get(linea.tipo_iva, Decimal(0)) + linea.importe
+            bases[linea.tipo_iva] = (
+                bases.get(linea.tipo_iva, Decimal(0)) + linea.importe
+            )
 
         if error == "LINEAS_NO_CUADRAN":
             # La base impresa no es la suma de las líneas (todo lo demás cuadra con ella)
@@ -229,7 +231,8 @@ class Factura:
             bases[tipo] += Decimal("25.00")
 
         self.desglose = [
-            (tipo, base, redondear(base * tipo / 100)) for tipo, base in sorted(bases.items())
+            (tipo, base, redondear(base * tipo / 100))
+            for tipo, base in sorted(bases.items())
         ]
         if error == "IVA_NO_CUADRA":
             tipo, base, cuota = self.desglose[0]
@@ -268,7 +271,8 @@ class Factura:
                     for linea in self.lineas
                 ],
                 "desglose_iva": [
-                    {"tipo_iva": t, "base": str(b), "cuota": str(c)} for t, b, c in self.desglose
+                    {"tipo_iva": t, "base": str(b), "cuota": str(c)}
+                    for t, b, c in self.desglose
                 ],
                 "base_imponible": str(self.base),
                 "cuota_iva": str(self.cuota),
@@ -305,7 +309,9 @@ def crear_facturas() -> list[Factura]:
             original = facturas[DUPLICADA_DE[n] - 1]
             siguiente = PLANTILLAS[(PLANTILLAS.index(original.plantilla) + 1) % 4]
             facturas.append(
-                replace(original, n=n, plantilla=siguiente, escaneada=False, errores=[error])
+                replace(
+                    original, n=n, plantilla=siguiente, escaneada=False, errores=[error]
+                )
             )
             continue
 
@@ -361,7 +367,9 @@ def crear_facturas() -> list[Factura]:
 ANCHO, ALTO = A4
 
 
-def tabla_lineas(f: Factura, cabecera: list[str], estilo: list, fuente: str = "Helvetica"):
+def tabla_lineas(
+    f: Factura, cabecera: list[str], estilo: list, fuente: str = "Helvetica"
+):
     filas = [cabecera] + [
         [
             linea.concepto,
@@ -404,7 +412,9 @@ def dibujar_clasica(c: Canvas, f: Factura) -> None:
     c.drawRightString(ANCHO - 20 * mm, ALTO - 25 * mm, "FACTURA")
     c.setFont("Helvetica", 10)
     c.drawRightString(ANCHO - 20 * mm, ALTO - 32 * mm, f"Nº {f.numero}")
-    c.drawRightString(ANCHO - 20 * mm, ALTO - 37 * mm, f"Fecha: {fecha_es(f.fecha_emision)}")
+    c.drawRightString(
+        ANCHO - 20 * mm, ALTO - 37 * mm, f"Fecha: {fecha_es(f.fecha_emision)}"
+    )
     c.drawRightString(
         ANCHO - 20 * mm, ALTO - 42 * mm, f"Vencimiento: {fecha_es(f.fecha_vencimiento)}"
     )
@@ -472,7 +482,9 @@ def dibujar_moderna(c: Canvas, f: Factura) -> None:
     c.drawString(20 * mm, ALTO - 55 * mm, "CLIENTE")
     c.drawString(120 * mm, ALTO - 55 * mm, "DATOS DE LA FACTURA")
     c.setFont("Helvetica", 9)
-    for i, texto in enumerate([f.cliente_nombre, f.cliente_nif, f.cliente_direccion[:50]]):
+    for i, texto in enumerate(
+        [f.cliente_nombre, f.cliente_nif, f.cliente_direccion[:50]]
+    ):
         c.drawString(20 * mm, ALTO - (61 + 5 * i) * mm, texto)
     for i, texto in enumerate(
         [
@@ -490,7 +502,12 @@ def dibujar_moderna(c: Canvas, f: Factura) -> None:
             ("BACKGROUND", (0, 0), (-1, 0), azul),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
             ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 9),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#eef3f8")]),
+            (
+                "ROWBACKGROUNDS",
+                (0, 1),
+                (-1, -1),
+                [colors.white, colors.HexColor("#eef3f8")],
+            ),
             ("LINEBELOW", (0, -1), (-1, -1), 1, azul),
         ],
     )
@@ -673,12 +690,15 @@ def main() -> None:
         if f.escaneada:
             simular_escaneo(ruta_pdf, rng_escaneo)
         ruta_pdf.with_suffix(".json").write_text(
-            json.dumps(f.a_json(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(f.a_json(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
         )
 
     con_errores = sum(1 for f in facturas if f.errores)
     print(f"{len(facturas)} facturas generadas en {SALIDA}")
-    print(f"  escaneadas: {sum(f.escaneada for f in facturas)}  ·  con incidencias: {con_errores}")
+    print(
+        f"  escaneadas: {sum(f.escaneada for f in facturas)}  ·  con incidencias: {con_errores}"
+    )
 
 
 if __name__ == "__main__":

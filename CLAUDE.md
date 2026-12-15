@@ -35,6 +35,7 @@ totales, IVA, NIF y duplicados los comprueba el código.
 ## Comandos
 ```bash
 docker compose up --build                 # levantar API + Postgres
+source scripts/entorno.sh                 # Postgres + variables del .env en la terminal, y cd backend
 cd backend && uv run pytest               # tests
 cd backend && uv run ruff check .         # lint
 cd backend && uv run alembic upgrade head # aplicar migraciones

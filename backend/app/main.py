@@ -12,11 +12,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.rutas import facturas
 
 app = FastAPI(
     title="Lector de facturas de proveedores",
     version="0.1.0",
 )
+
+app.include_router(facturas.router)
 
 
 @app.get("/salud")

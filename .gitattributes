@@ -1,0 +1,4 @@
+# Archivos binarios: Git no debe tocar sus bytes (ni finales de línea ni nada)
+*.pdf binary
+*.png binary
+*.jpg binary
