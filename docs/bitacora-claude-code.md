@@ -225,7 +225,7 @@ palabras; las plantillas con huecos (`____`) funcionaron bien. Fueron 48 commits
 | --- | --- |
 | 1. Escribir él los modelos y los esquemas, con Claude como revisor | **Cumplido**, con errores de concepto corregidos en la revisión (`numero` como `int`, NIF obligatorios). |
 | 2. Al menos un test por endpoint sin copiar uno existente | **Parcial.** Los de `POST /facturas` (409, fallo de la IA) los escribió casi solo. Los de `GET /facturas/{id}` y del reintento los dio Claude o fueron plantillas con huecos. |
-| 3. Abrir él el PR con descripción propia | **Pendiente:** se cumple si abre el PR de esta fase. |
+| 3. Abrir él el PR con descripción propia | **Parcial.** Abrió y fusionó él el PR #2, pero la descripción la redactó Claude: no tenía ánimo de escribirla y prefirió eso a dejarla vacía. |
 | 4. Explicar `Numeric(12, 2)` frente a `float`, y qué devuelve un PDF repetido | **Parcial.** El 409 lo demostró escribiendo el test. Lo de `Numeric` no se llegó a evaluar. |
 
 **Puntos fuertes**
