@@ -186,8 +186,8 @@ palabras; las plantillas con huecos (`____`) funcionaron bien. Fueron 48 commits
 
 ### Problemas y cómo se resolvieron
 - **Dos 503 reales de Gemini** («alta demanda») dejaron dos facturas en `error_extraccion`.
-  Al volver a subirlas daba 409, así que **no había forma de recuperarlas**: lo detecté usando la
-  app. Se resolvió con reintentos automáticos y con `POST /facturas/{id}/extraer`. Después se
+  Aparecieron al probar la app con Gemini real. Claude señaló el hueco: al volver a subirlas daba
+  409, así que **no había forma de recuperarlas**. Se resolvió con reintentos automáticos y con `POST /facturas/{id}/extraer`. Después se
   reintentó la factura 35 y coincidió campo por campo con su JSON de referencia.
 - **Cupo diario de Gemini:** comparando con otro proyecto vi que `gemini-3.5-flash-lite` permite
   más llamadas al día que el modelo superior, y lo elegimos por eso.
@@ -209,8 +209,7 @@ palabras; las plantillas con huecos (`____`) funcionaron bien. Fueron 48 commits
 
 ### Qué revisé y cambié yo
 - Escribí la mayor parte de `POST /facturas` y los esquemas, corrigiendo lo que salió en la revisión.
-- Señalé que el modelo podía inventar datos aunque el prompt lo prohibiera, y encontré el hueco
-  del reintento tras los 503.
+- Señalé que el modelo podía inventar datos aunque el prompt lo prohibiera.
 - Cuestioné el diseño multiempresa (riesgo y carga) y propuse el «modo gestoría», que quedó
   anotado en el plan como ampliación posible.
 - Probé cada paso con datos reales: `curl`, consultas a Postgres y comparación con los JSON
@@ -230,9 +229,10 @@ palabras; las plantillas con huecos (`____`) funcionaron bien. Fueron 48 commits
 | 4. Explicar `Numeric(12, 2)` frente a `float`, y qué devuelve un PDF repetido | **Parcial.** El 409 lo demostró escribiendo el test. Lo de `Numeric` no se llegó a evaluar. |
 
 **Puntos fuertes**
-- **Criterio de producto.** Las mejores preguntas de la fase fueron suyas: el reintento tras el
-  503, la IA que inventa aunque se le diga que no, el riesgo y la carga de una base compartida, y
-  «¿esto lo hace hoy un programador?». Ese «¿y esto no trae problemas?» es lo más difícil de enseñar.
+- **Criterio de producto.** Las mejores preguntas de la fase fueron suyas: la IA que inventa
+  aunque se le diga que no, el riesgo y la carga de una base compartida, y «¿esto lo hace hoy un
+  programador?». (El hueco del reintento tras los 503 lo señaló Claude, no él: en una primera
+  versión de esta entrada se le atribuyó por error y él mismo lo corrigió.) Ese «¿y esto no trae problemas?» es lo más difícil de enseñar.
 - **Constancia y método.** 48 commits pequeños, casi todos con mensajes descriptivos, y el CI
   en verde en cada push. Volvió al proyecto después de días sin tocarlo y retomó.
 - **Primera mitad sólida.** El endpoint principal y los primeros tests los escribió él, paso a
